@@ -301,16 +301,16 @@
         <span id="toast-msg" class="text-sm font-medium">Message</span>
     </div>
 
-    <!-- Modal keamanan untuk edit/hapus sesi riwayat -->
+    <!-- Modal keamanan untuk edit/hapus sesi riwayat & runner-up -->
     <div id="session-password-modal" class="hidden fixed inset-0 z-[300] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="session-password-title">
         <div class="w-full max-w-sm rounded-2xl border border-red-500/40 bg-slate-900 p-5 shadow-2xl">
             <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center"><i class="fa-solid fa-lock"></i></div>
                 <h2 id="session-password-title" class="text-lg font-extrabold text-white">Akses Dibatasi</h2>
             </div>
-            <p class="text-sm font-bold text-red-300 leading-relaxed mb-4">MINTA MUCHTAR UNTUK EDIT/HAPUS. DASAR KROCO!!!</p>
+            <p id="session-password-desc" class="text-sm font-bold text-red-300 leading-relaxed mb-4">MINTA MUCHTAR UNTUK EDIT/HAPUS. DASAR KROCO!!!</p>
             <label for="session-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Masukkan password</label>
-            <input id="session-password-input" type="password" inputmode="numeric" maxlength="1" autocomplete="off" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.5em] text-white outline-none focus:border-orange-500" placeholder="•">
+            <input id="session-password-input" type="password" inputmode="numeric" maxlength="10" autocomplete="off" onkeydown="if(event.key==='Enter') submitSessionPassword()" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.5em] text-white outline-none focus:border-orange-500" placeholder="••">
             <p id="session-password-error" class="hidden text-xs text-red-400 mt-2">Password salah. Akses ditolak.</p>
             <div class="flex gap-3 mt-5">
                 <button type="button" onclick="cancelSessionPassword()" class="flex-1 rounded-xl bg-slate-700 py-3 font-bold text-slate-200">Batal</button>
@@ -341,18 +341,14 @@
         // ================= HELPER FOTO PROFIL & CUSTOM =================
         let customPlayerImages = {};
 
-        // Mendengarkan perubahan foto kustom dari Firebase
         onSnapshot(doc(db, 'ps_settings', 'player_images'), (docSnap) => {
             if (docSnap.exists()) {
                 customPlayerImages = docSnap.data();
-                
-                // Segarkan UI jika ada perubahan foto
                 if (historySessions.length > 0 || activeSession) {
                     renderMainActiveSession();
                     renderHistoryTab();
                     computeAndRenderLeaderboard();
                     
-                    // Segarkan modal gambar jika sedang terbuka
                     const currentModalName = document.getElementById('player-detail-name').innerText;
                     if (currentModalName && !document.getElementById('modal-player-detail').classList.contains('hidden')) {
                         document.getElementById('player-detail-img').src = getPlayerImage(currentModalName, true);
@@ -372,8 +368,6 @@
 
         const getPlayerImage = (name, large = false) => {
             const cleanName = name.trim().toLowerCase();
-            
-            // Prioritas 1: Foto kustom dari Firebase (Base64)
             const customKey = Object.keys(customPlayerImages).find(k => k.toLowerCase() === cleanName);
             if (customKey && customPlayerImages[customKey]) {
                 let url = customPlayerImages[customKey];
@@ -383,13 +377,11 @@
                 return url;
             }
 
-            // Prioritas 2: Foto bawaan/Hardcode
             const key = Object.keys(playerImageIds).find(k => k.toLowerCase() === cleanName);
             const sz = large ? "w600-h600" : "w150-h150";
             return key ? `https://drive.google.com/thumbnail?id=${playerImageIds[key]}&sz=${sz}` 
                        : `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=1e293b&color=cbd5e1&size=${large ? 500 : 150}`;
         };
-        // ================================================================
 
         // ================= GANTI FOTO LOGIC (GALERI) ====================
         window.handlePhotoUpload = (event) => {
@@ -404,7 +396,6 @@
             reader.onload = function(e) {
                 const img = new Image();
                 img.onload = async function() {
-                    // Kompresi gambar dengan Canvas agar tidak memberatkan Firebase (Maks 500px)
                     const canvas = document.createElement('canvas');
                     const MAX_SIZE = 500; 
                     let width = img.width;
@@ -421,17 +412,14 @@
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    // Konversi ke format JPEG dengan kualitas 70%
                     const dataUrl = canvas.toDataURL('image/jpeg', 0.7); 
 
                     try {
                         showToast("Menyimpan foto ke server...", "info");
-                        // Simpan Base64 Image ke Firestore
                         await setDoc(doc(db, 'ps_settings', 'player_images'), {
                             [name]: dataUrl
                         }, { merge: true });
                         showToast("Foto berhasil diubah!", "success");
-                        // Langsung perbarui tampilan modal
                         document.getElementById('player-detail-img').src = dataUrl;
                     } catch (error) {
                         console.error("Gagal ganti foto:", error);
@@ -441,11 +429,8 @@
                 img.src = e.target.result;
             };
             reader.readAsDataURL(file);
-            
-            // Reset input agar bisa memilih file yang sama lagi jika perlu
             event.target.value = '';
         };
-        // ================================================================
 
         // ================= HELPER PLAYER DETAIL MODAL ===================
         window.showPlayerDetail = (name) => {
@@ -489,7 +474,6 @@
             box.classList.add('scale-95');
             setTimeout(() => { modal.classList.add('hidden'); }, 300);
         };
-        // ================================================================
 
         window.switchTab = (tab) => {
             ['sesi', 'riwayat', 'klasemen'].forEach(t => {
@@ -519,6 +503,17 @@
             return h > 0 ? `${h}j ${m}m` : `${m}m`;
         };
         const generateTrophies = (count) => { return (!count || count <= 0) ? '0' : `${count} <span class="text-xs ml-1">${'🏆'.repeat(count)}</span>`; };
+        const generateRunnerUps = (count) => { return (!count || count <= 0) ? '0' : `${count} <span class="text-xs ml-1">${'🥈'.repeat(count)}</span>`; };
+
+        // VERSI 1: Format Rasio Trofi / Total Final (contoh: 3/5 🏆🏆🏆)
+        const generateReceiptFinalDisplay = (trophies = 0, runnerUps = 0) => {
+            const t = trophies || 0;
+            const r = runnerUps || 0;
+            const totalFinal = t + r;
+            const trophyIcons = t > 0 ? ` <span class="text-xs ml-0.5">${'🏆'.repeat(t)}</span>` : '';
+            return `<span class="text-slate-300 font-semibold">${t}/${totalFinal}</span>${trophyIcons}`;
+        };
+
         const formatDateToTitle = (dateString) => {
             if (!dateString) return 'Sesi Baru';
             return `Sesi ${new Date(dateString).toLocaleDateString('id-ID', {weekday: 'long', day:'numeric', month:'short', year:'numeric'})}`;
@@ -577,54 +572,50 @@
         window.restoreLostData = async () => {
             document.getElementById('btn-restore').innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Memulihkan...';
             try {
-                // Sesi 5 Nov (Jun & Rendy Juara sama rata waktunya)
                 const t5 = new Date('2026-11-05T14:45:00').getTime();
                 const e5 = new Date('2026-11-05T17:56:00').getTime();
                 await setDoc(doc(db, 'ps_sessions', 'restore_5nov'), {
                     isActive: false, sessionDate: '2026-11-05', title: 'Sesi Kamis, 5 Nov 2026', totalSewa: 0,
                     players: [
-                        { id: 'p_1', name: 'Jun', trophies: 3, timeLogs: [{start: t5, end: e5}] },
-                        { id: 'p_2', name: 'Ekky', trophies: 0, timeLogs: [{start: t5, end: e5}] },
-                        { id: 'p_3', name: 'Rendy', trophies: 3, timeLogs: [{start: t5, end: e5}] }
+                        { id: 'p_1', name: 'Jun', trophies: 3, runnerUps: 0, timeLogs: [{start: t5, end: e5}] },
+                        { id: 'p_2', name: 'Ekky', trophies: 0, runnerUps: 0, timeLogs: [{start: t5, end: e5}] },
+                        { id: 'p_3', name: 'Rendy', trophies: 3, runnerUps: 0, timeLogs: [{start: t5, end: e5}] }
                     ]
                 });
                 
-                // Sesi 3 Nov (Juara Ekky, Rp 37.000)
                 const t3 = new Date('2026-11-03T13:00:00').getTime();
                 const e3 = new Date('2026-11-03T16:00:00').getTime();
                 await setDoc(doc(db, 'ps_sessions', 'restore_3nov'), {
                     isActive: false, sessionDate: '2026-11-03', title: 'Sesi Selasa, 3 Nov 2026', totalSewa: 37000,
                     players: [
-                        { id: 'p_4', name: 'Ekky', trophies: 4, timeLogs: [{start: t3, end: e3}] },
-                        { id: 'p_5', name: 'Widi', trophies: 2, timeLogs: [{start: t3, end: e3}] },
-                        { id: 'p_6', name: 'Muchtar', trophies: 1, timeLogs: [{start: t3, end: e3}] }
+                        { id: 'p_4', name: 'Ekky', trophies: 4, runnerUps: 0, timeLogs: [{start: t3, end: e3}] },
+                        { id: 'p_5', name: 'Widi', trophies: 2, runnerUps: 0, timeLogs: [{start: t3, end: e3}] },
+                        { id: 'p_6', name: 'Muchtar', trophies: 1, runnerUps: 0, timeLogs: [{start: t3, end: e3}] }
                     ]
                 });
 
-                // Sesi 2 Nov (Juara Jun, Rp 92.001)
                 const t2 = new Date('2026-11-02T18:00:00').getTime();
                 const e2 = new Date('2026-11-02T22:00:00').getTime();
                 await setDoc(doc(db, 'ps_sessions', 'restore_2nov'), {
                     isActive: false, sessionDate: '2026-11-02', title: 'Sesi Senin, 2 Nov 2026', totalSewa: 92001,
                     players: [
-                        { id: 'p_7', name: 'Jun', trophies: 5, timeLogs: [{start: t2, end: e2}] },
-                        { id: 'p_8', name: 'Ramdan', trophies: 2, timeLogs: [{start: t2, end: e2}] },
-                        { id: 'p_9', name: 'Rendy', trophies: 1, timeLogs: [{start: t2, end: e2}] },
-                        { id: 'p_10', name: 'Ekky', trophies: 0, timeLogs: [{start: t2, end: e2}] },
-                        { id: 'p_11', name: 'Muchtar', trophies: 0, timeLogs: [{start: t2, end: e2}] }
+                        { id: 'p_7', name: 'Jun', trophies: 5, runnerUps: 0, timeLogs: [{start: t2, end: e2}] },
+                        { id: 'p_8', name: 'Ramdan', trophies: 2, runnerUps: 0, timeLogs: [{start: t2, end: e2}] },
+                        { id: 'p_9', name: 'Rendy', trophies: 1, runnerUps: 0, timeLogs: [{start: t2, end: e2}] },
+                        { id: 'p_10', name: 'Ekky', trophies: 0, runnerUps: 0, timeLogs: [{start: t2, end: e2}] },
+                        { id: 'p_11', name: 'Muchtar', trophies: 0, runnerUps: 0, timeLogs: [{start: t2, end: e2}] }
                     ]
                 });
 
-                // Sesi 31 Okt (Juara Ramdan, Rp 102.000)
                 const t31 = new Date('2026-10-31T20:00:00').getTime();
                 const e31 = new Date('2026-11-01T01:30:00').getTime();
                 await setDoc(doc(db, 'ps_sessions', 'restore_31okt'), {
                     isActive: false, sessionDate: '2026-10-31', title: 'Sesi Sabtu, 31 Okt 2026', totalSewa: 102000,
                     players: [
-                        { id: 'p_12', name: 'Ramdan', trophies: 6, timeLogs: [{start: t31, end: e31}] },
-                        { id: 'p_13', name: 'Rendy', trophies: 3, timeLogs: [{start: t31, end: e31}] },
-                        { id: 'p_14', name: 'Muchtar', trophies: 2, timeLogs: [{start: t31, end: e31}] },
-                        { id: 'p_15', name: 'Jun', trophies: 1, timeLogs: [{start: t31, end: e31}] }
+                        { id: 'p_12', name: 'Ramdan', trophies: 6, runnerUps: 0, timeLogs: [{start: t31, end: e31}] },
+                        { id: 'p_13', name: 'Rendy', trophies: 3, runnerUps: 0, timeLogs: [{start: t31, end: e31}] },
+                        { id: 'p_14', name: 'Muchtar', trophies: 2, runnerUps: 0, timeLogs: [{start: t31, end: e31}] },
+                        { id: 'p_15', name: 'Jun', trophies: 1, runnerUps: 0, timeLogs: [{start: t31, end: e31}] }
                     ]
                 });
                 
@@ -634,7 +625,6 @@
                 document.getElementById('btn-restore').innerHTML = '<i class="fa-solid fa-clock-rotate-left"></i> Coba Pulihkan Lagi';
             }
         };
-        // ==============================================================
 
         onSnapshot(
             collection(db, 'ps_sessions'),
@@ -721,7 +711,14 @@
                 startTime = dateObj.getTime();
             }
 
-            const newPlayersData = finalNames.map(name => ({ id: 'p_' + Date.now() + Math.random().toString(36).substr(2, 5), name: name, timeLogs: [{ start: startTime, end: isHistory ? startTime : null }], trophies: 0, isActive: !isHistory }));
+            const newPlayersData = finalNames.map(name => ({
+                id: 'p_' + Date.now() + Math.random().toString(36).substr(2, 5),
+                name: name,
+                timeLogs: [{ start: startTime, end: isHistory ? startTime : null }],
+                trophies: 0,
+                runnerUps: 0,
+                isActive: !isHistory
+            }));
             try {
                 await updateDoc(doc(db, 'ps_sessions', session.id), { players: [...session.players, ...newPlayersData] });
                 closeAddPlayerModal(); showToast(`${finalNames.length} pemain ditambahkan!`, "success");
@@ -740,13 +737,22 @@
             }
         };
 
-        // Pengaman akses edit/hapus sesi riwayat
+        // Pengaman akses edit/hapus sesi riwayat & runner-up
         const deletingSessionIds = new Set();
         const authorizedEditSessionIds = new Set();
+        let runnerUpUnlocked = false;
         let passwordResolve = null;
+        let expectedSessionPassword = '5';
 
-        window.requestSessionPassword = () => new Promise(resolve => {
+        window.requestSessionPassword = (
+            expectedPass = '5',
+            titleText = 'Akses Dibatasi',
+            descText = 'MINTA MUCHTAR UNTUK EDIT/HAPUS. DASAR KROCO!!!'
+        ) => new Promise(resolve => {
+            expectedSessionPassword = String(expectedPass);
             passwordResolve = resolve;
+            document.getElementById('session-password-title').innerText = titleText;
+            document.getElementById('session-password-desc').innerText = descText;
             const modal = document.getElementById('session-password-modal');
             const input = document.getElementById('session-password-input');
             document.getElementById('session-password-error').classList.add('hidden');
@@ -763,7 +769,7 @@
 
         window.submitSessionPassword = () => {
             const input = document.getElementById('session-password-input');
-            if (input.value === '5') {
+            if (input.value === expectedSessionPassword) {
                 document.getElementById('session-password-modal').classList.add('hidden');
                 if (passwordResolve) passwordResolve(true);
                 passwordResolve = null;
@@ -776,7 +782,7 @@
         window.openHistoryEdit = async (sessionId, btnEl) => {
             const id = String(sessionId || '').trim();
             if (!id || id === 'current_active') return showToast('Fitur ini hanya untuk edit sesi riwayat.', 'error');
-            if (!(await requestSessionPassword())) return;
+            if (!(await requestSessionPassword('5'))) return;
             authorizedEditSessionIds.add(id);
             const container = btnEl.closest('.riwayat-detail');
             container.querySelector('.hist-struk').classList.add('hidden');
@@ -801,7 +807,7 @@
             if (id === 'current_active') {
                 return showToast("Sesi aktif tidak bisa dihapus dari Riwayat Sesi.", "error");
             }
-            if (!(await requestSessionPassword())) return;
+            if (!(await requestSessionPassword('5'))) return;
 
             if (deletingSessionIds.has(id)) return;
 
@@ -912,6 +918,30 @@
             } catch(err) { showToast("Gagal update trofi", "error"); }
         };
 
+        window.updateRunnerUp = async (sessionId, playerId, delta) => {
+            if (!hasHistoryEditAccess(sessionId)) return showToast("Akses edit ditolak", "error");
+            if (!runnerUpUnlocked) {
+                const ok = await requestSessionPassword(
+                    '15',
+                    'Kunci Runner-Up',
+                    'MASUKKAN PASSWORD KHUSUS UNTUK MENGUBAH DATA RUNNER-UP!'
+                );
+                if (!ok) return;
+                runnerUpUnlocked = true;
+                showToast("Tombol Runner-Up terbuka!", "success");
+            }
+            try {
+                const session = getSessionById(sessionId); if (!session) return;
+                const updatedPlayers = session.players.map(p => {
+                     if (String(p.id).trim() === String(playerId).trim()) {
+                         return { ...p, runnerUps: Math.max(0, (p.runnerUps || 0) + delta) };
+                     }
+                     return p;
+                 });
+                await updateDoc(doc(db, 'ps_sessions', session.id), { players: updatedPlayers });
+            } catch(err) { showToast("Gagal update runner-up", "error"); }
+        };
+
         window.updateTotalSewa = async (sessionId, value) => {
              if (!hasHistoryEditAccess(sessionId)) return showToast("Masukkan password melalui tombol Edit Sesi terlebih dahulu", "error");
              try { const session = getSessionById(sessionId); if (!session) return; await updateDoc(doc(db, 'ps_sessions', session.id), { totalSewa: parseInt(value) || 0 }); } catch(err) {}
@@ -978,13 +1008,24 @@
                         ${logsHtml}
                         <div class="text-xs text-slate-400 mt-2 text-right w-full">Total Main: <span class="text-orange-400 font-bold">${formatDuration(totalDurationMins)}</span></div>
                     </div>
-                    <div class="border-t border-slate-700/50 pt-3">
+                    <div class="border-t border-slate-700/50 pt-3 space-y-2">
                         <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between">
                             <label class="text-[11px] text-slate-400 uppercase font-bold tracking-wider">Total Trofi Sesi</label>
                             <div class="flex items-center gap-3">
                                 <button onclick="updateTrophy('${session.id}', '${p.id}', -1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">-</button>
                                 <span class="font-bold text-yellow-500 text-lg text-center" style="min-width:40px;">${generateTrophies(p.trophies)}</span>
                                 <button onclick="updateTrophy('${session.id}', '${p.id}', 1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">+</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between">
+                            <label class="text-[11px] text-slate-400 uppercase font-bold tracking-wider flex items-center gap-1.5">
+                                Runner-Up Sesi
+                                ${!runnerUpUnlocked ? '<i class="fa-solid fa-lock text-[10px] text-orange-400" title="Terkunci (Password: 15)"></i>' : ''}
+                            </label>
+                            <div class="flex items-center gap-3">
+                                <button onclick="updateRunnerUp('${session.id}', '${p.id}', -1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">-</button>
+                                <span class="font-bold text-slate-300 text-lg text-center" style="min-width:40px;">${generateRunnerUps(p.runnerUps)}</span>
+                                <button onclick="updateRunnerUp('${session.id}', '${p.id}', 1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">+</button>
                             </div>
                         </div>
                     </div>
@@ -1044,7 +1085,7 @@
                         </div>
                         <div class="text-right">
                             <div class="font-bold text-blue-400 text-sm">${formatRupiah(totalBayar)}</div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">${generateTrophies(p.trophies)}</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">${generateReceiptFinalDisplay(p.trophies, p.runnerUps)}</div>
                         </div>
                     </div>`;
                 });
@@ -1218,7 +1259,7 @@
                     </div>
                     <div class="font-bold text-blue-400 text-right">
                         ${formatRupiah(totalBayar)}
-                        <div class="text-[10px] text-slate-500 font-normal mt-0.5 text-right">${generateTrophies(p.trophies)}</div>
+                        <div class="text-[10px] text-slate-500 font-normal mt-0.5 text-right">${generateReceiptFinalDisplay(p.trophies, p.runnerUps)}</div>
                     </div>
                 </div>`;
             });
