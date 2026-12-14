@@ -260,7 +260,7 @@
                 <div class="bg-slate-900/70 p-4 border-t border-slate-700 text-[11px] text-slate-400 space-y-2 leading-relaxed">
                     <p class="flex items-start gap-2">
                         <i class="fa-solid fa-crown text-yellow-500 mt-0.5 w-4 text-center"></i> 
-                        <span><strong>Juara Harian:</strong> Diperoleh pemain dengan Trofi Terbanyak & Waktu Main Tersingkat dalam 1 sesi.</span>
+                        <span><strong>Juara Harian:</strong> Diperoleh pemain dengan Trofi Terbanyak & Waktu Main Tersingkat dalam 1 sesi (atau diatur manual oleh Admin).</span>
                     </p>
                     <p class="flex items-start gap-2">
                         <i class="fa-solid fa-trophy text-slate-300 mt-0.5 w-4 text-center"></i> 
@@ -285,7 +285,7 @@
                     </div>
                     <div>
                         <h2 class="text-lg font-extrabold text-white">Login Admin</h2>
-                        <p class="text-[11px] text-slate-400">Aktifkan kontrol Final & Menang/Kalah</p>
+                        <p class="text-[11px] text-slate-400">Aktifkan kontrol Juara, Final & Match</p>
                     </div>
                 </div>
                 <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
@@ -522,7 +522,7 @@
                 closeLoginModal();
                 renderMainActiveSession();
                 renderHistoryTab();
-                showToast("Berhasil Login! Tombol Final & Match aktif.", "success");
+                showToast("Berhasil Login! Kontrol Juara, Final & Match aktif.", "success");
             } else {
                 document.getElementById('login-error-msg').classList.remove('hidden');
             }
@@ -783,18 +783,33 @@
         }
 
         function getSessionChampions(session) {
+            if (!session || !Array.isArray(session.players) || session.players.length === 0) {
+                return { maxTrophy: 0, champNames: [], isManual: false };
+            }
+
+            // Jika Juara Harian diatur manual oleh akun yang login
+            if (Array.isArray(session.manualChampions)) {
+                const manualSet = new Set(session.manualChampions.map(n => String(n).trim().toLowerCase()));
+                const champs = session.players
+                    .filter(p => manualSet.has(String(p.name).trim().toLowerCase()))
+                    .map(p => p.name);
+                let maxTrophy = 0;
+                session.players.forEach(p => { if ((p.trophies || 0) > maxTrophy) maxTrophy = p.trophies || 0; });
+                return { maxTrophy, champNames: champs, isManual: true };
+            }
+
             let playersWithDur = session.players.map(p => {
                 let dur = 0; (p.timeLogs || []).forEach(l => { dur += calculateDurationMin(l.start, l.end); });
                 return { ...p, calcDuration: dur };
             });
             let maxTrophy = 0; 
             playersWithDur.forEach(p => { if ((p.trophies || 0) > maxTrophy) maxTrophy = p.trophies || 0; });
-            if (maxTrophy <= 0) return { maxTrophy: 0, champNames: [] };
+            if (maxTrophy <= 0) return { maxTrophy: 0, champNames: [], isManual: false };
             
             let candidates = playersWithDur.filter(p => (p.trophies || 0) === maxTrophy);
             let minDur = Math.min(...candidates.map(c => c.calcDuration));
             let champs = candidates.filter(c => c.calcDuration === minDur).map(c => c.name);
-            return { maxTrophy, champNames: champs };
+            return { maxTrophy, champNames: champs, isManual: false };
         }
 
         // Jika ada tepat 1 juara harian -> pakai foto profil juara tsb; jika belum ada juara atau juara >= 2 -> pakai bg2.jpg
@@ -984,8 +999,15 @@
                 try {
                     const session = getSessionById(sessionId);
                     if (!session) return showToast("Sesi tidak ditemukan", "error");
+                    const removedPlayer = session.players.find(p => String(p.id).trim() === String(playerId).trim());
                     const updatedPlayers = session.players.filter(p => String(p.id).trim() !== String(playerId).trim());
-                    await updateDoc(doc(db, 'ps_sessions', session.id), { players: updatedPlayers });
+                    const payload = { players: updatedPlayers };
+                    if (Array.isArray(session.manualChampions) && removedPlayer) {
+                        payload.manualChampions = session.manualChampions.filter(
+                            n => String(n).trim().toLowerCase() !== String(removedPlayer.name).trim().toLowerCase()
+                        );
+                    }
+                    await updateDoc(doc(db, 'ps_sessions', session.id), payload);
                     showToast("Pemain dihapus", "success");
                 } catch(err) { showToast("Gagal hapus pemain", "error"); }
             }
@@ -1163,6 +1185,62 @@
             } catch(err) { showToast("Gagal update trofi", "error"); }
         };
 
+        // ================= EDIT JUARA HARIAN (KHUSUS AKUN LOGIN) =================
+        window.togglePlayerChampion = async (sessionId, playerId) => {
+            if (!isLoggedIn) return showToast("Khusus akun yang login untuk edit juara.", "error");
+            if (!hasHistoryEditAccess(sessionId)) return showToast("Akses edit ditolak", "error");
+            try {
+                const session = getSessionById(sessionId);
+                if (!session) return;
+                const targetPlayer = session.players.find(p => String(p.id).trim() === String(playerId).trim());
+                if (!targetPlayer) return;
+
+                const targetName = targetPlayer.name.trim();
+                const targetLower = targetName.toLowerCase();
+                const { champNames, isManual } = getSessionChampions(session);
+                const isCurrentlyChamp = champNames.some(n => n.trim().toLowerCase() === targetLower);
+
+                let nextManualChampions = [];
+                if (!isManual) {
+                    nextManualChampions = isCurrentlyChamp ? [] : [targetName];
+                } else {
+                    if (isCurrentlyChamp) {
+                        nextManualChampions = champNames.filter(n => n.trim().toLowerCase() !== targetLower);
+                    } else {
+                        nextManualChampions = [...champNames, targetName];
+                    }
+                }
+
+                await updateDoc(doc(db, 'ps_sessions', session.id), {
+                    manualChampions: nextManualChampions
+                });
+                showToast(
+                    !isCurrentlyChamp
+                        ? `${targetName} ditetapkan sebagai Juara Harian 👑`
+                        : `Status Juara Harian ${targetName} dilepas`,
+                    "success"
+                );
+            } catch (err) {
+                showToast("Gagal mengubah juara harian", "error");
+            }
+        };
+
+        window.resetSessionChampionAuto = async (sessionId) => {
+            if (!isLoggedIn) return showToast("Khusus akun yang login untuk edit juara.", "error");
+            if (!hasHistoryEditAccess(sessionId)) return showToast("Akses edit ditolak", "error");
+            try {
+                const session = getSessionById(sessionId);
+                if (!session) return;
+                await updateDoc(doc(db, 'ps_sessions', session.id), {
+                    manualChampions: null
+                });
+                showToast("Juara Harian dikembalikan ke perhitungan otomatis.", "info");
+            } catch (err) {
+                showToast("Gagal mereset juara harian", "error");
+            }
+        };
+        // =========================================================================
+
         window.updateRunnerUp = async (sessionId, playerId, delta) => {
             if (!isLoggedIn) return showToast("Silakan login lewat menu pojok kanan atas.", "error");
             if (!hasHistoryEditAccess(sessionId)) return showToast("Akses edit ditolak", "error");
@@ -1229,9 +1307,11 @@
         function generatePlayerListHTML(session, isActiveView) {
             if (!session.players || session.players.length === 0) return `<div class="text-center py-6 text-slate-500 text-sm border border-dashed border-slate-700 rounded-xl">Belum ada pemain.</div>`;
             const showDetailedStats = isStatsEnabledForSession(session);
+            const { champNames, isManual } = getSessionChampions(session);
             let html = '';
             session.players.forEach((p) => {
                 const logs = p.timeLogs || []; let totalDurationMins = 0; let isPlaying = logs.some(l => l.end === null);
+                const isChampion = champNames.some(n => n.trim().toLowerCase() === p.name.trim().toLowerCase());
                 let logsHtml = '';
                 logs.forEach((log, idx) => {
                     let dur = calculateDurationMin(log.start, log.end); totalDurationMins += dur;
@@ -1247,6 +1327,26 @@
                 const totalFinal = (p.trophies || 0) + (p.runnerUps || 0);
                 const wins = p.wins || 0;
                 const losses = p.losses || 0;
+
+                // Kontrol Edit Juara Harian HANYA muncul saat Mode Login
+                const championControlHtml = isLoggedIn ? `
+                    <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between gap-2">
+                        <div>
+                            <label class="text-[11px] text-yellow-400 uppercase font-bold tracking-wider flex items-center gap-1">
+                                <i class="fa-solid fa-crown"></i> Juara Harian
+                            </label>
+                            <span class="text-[10px] ${isManual ? 'text-orange-400' : 'text-slate-400'} font-semibold">
+                                ${isManual ? 'Mode Manual' : 'Otomatis (Trofi & Waktu)'}
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            ${isManual ? `<button onclick="resetSessionChampionAuto('${session.id}')" class="px-2 py-1.5 rounded-lg bg-slate-700/80 hover:bg-slate-600 text-[10px] font-bold text-slate-300 transition" title="Kembalikan ke otomatis">Auto</button>` : ''}
+                            <button onclick="togglePlayerChampion('${session.id}', '${p.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center gap-1 ${isChampion ? 'bg-yellow-500/20 border border-yellow-500/50 text-yellow-300 shadow-sm' : 'bg-slate-700 hover:bg-slate-600 text-slate-200'}">
+                                <span>${isChampion ? '👑 Juara' : 'Jadikan Juara'}</span>
+                            </button>
+                        </div>
+                    </div>
+                ` : '';
 
                 // Kontrol Final (Runner-Up) + Menang/Kalah HANYA muncul saat Mode Login & sesi >= 14 Des 2026
                 const loginControlsHtml = (isLoggedIn && showDetailedStats) ? `
@@ -1285,8 +1385,8 @@
                 <div class="bg-slate-800/90 rounded-xl p-4 shadow-lg border ${isPlaying ? 'border-orange-500/50 shadow-orange-900/30' : 'border-slate-700 opacity-90'} transition-all mb-3 backdrop-blur-sm">
                     <div class="flex justify-between items-center mb-3">
                         <div class="flex items-center gap-2">
-                            <img src="${getPlayerImage(p.name)}" alt="${p.name}" onclick="showPlayerDetail('${p.name}')" class="w-8 h-8 rounded-full object-cover border-2 border-slate-600 shadow-sm shrink-0 cursor-pointer hover:scale-110 transition-transform active:scale-95">
-                            <h4 class="font-bold text-lg">${p.name}</h4>
+                            <img src="${getPlayerImage(p.name)}" alt="${p.name}" onclick="showPlayerDetail('${p.name}')" class="w-8 h-8 rounded-full object-cover border-2 ${isChampion ? 'border-yellow-400' : 'border-slate-600'} shadow-sm shrink-0 cursor-pointer hover:scale-110 transition-transform active:scale-95">
+                            <h4 class="font-bold text-lg flex items-center gap-1.5">${p.name} ${isChampion ? '<i class="fa-solid fa-crown text-yellow-400 text-sm" title="Juara Harian"></i>' : ''}</h4>
                             ${isPlaying ? '<span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-green-500"></span></span>' : ''}
                         </div>
                         <div class="flex items-center gap-1">
@@ -1307,6 +1407,7 @@
                                 <button onclick="updateTrophy('${session.id}', '${p.id}', 1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">+</button>
                             </div>
                         </div>
+                        ${championControlHtml}
                         ${loginControlsHtml}
                     </div>
                 </div>`;
