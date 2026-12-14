@@ -43,13 +43,37 @@
             z-index: 0;
             opacity: 0.32;
             pointer-events: none;
-            background-image: url('./bg2.jpg');
-            background-position: center center;
+            background-image: var(--receipt-bg, url('./bg2.jpg'));
+            background-position: center 20%;
             background-size: cover;
             background-repeat: no-repeat;
         }
 
         .receipt-modal-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Background khusus kartu sesi di tab Riwayat */
+        .riwayat-card-bg {
+            position: relative;
+            background-color: #162033;
+        }
+
+        .riwayat-card-bg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.30;
+            pointer-events: none;
+            background-image: var(--card-bg, url('./bg2.jpg'));
+            background-position: center 20%;
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+
+        .riwayat-card-bg > * {
             position: relative;
             z-index: 1;
         }
@@ -309,7 +333,7 @@
         </div>
     </div>
 
-    <!-- MODAL: RECEIPT (RATA TENGAH + BACKGROUND bg2.jpg + ANIMASI HALUS) -->
+    <!-- MODAL: RECEIPT (RATA TENGAH + BACKGROUND JUARA HARIAN / bg2.jpg + ANIMASI HALUS) -->
     <div id="modal-result" onclick="if(event.target === this) closeModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex justify-center items-center p-4 opacity-0 transition-opacity duration-300 ease-out">
         <div id="modal-result-box" class="receipt-modal-card w-full max-w-md rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.8)] overflow-hidden border border-slate-700/80 opacity-0 scale-90 translate-y-6">
             <div class="p-6">
@@ -428,6 +452,7 @@
         let allSessions = []; let activeSession = null; let historySessions = []; let clockInterval = null;
         const defaultPlayerNames = ["Jun", "Muchtar", "Ekky", "Ramdan", "Rendy", "Widi"];
         let selectedNewPlayers = []; let currentAddPlayerSessionId = null;
+        let currentReceiptModalSessionId = null;
 
         // Batas tanggal mulai pencatatan Final & Menang/Kalah (14 Desember 2026)
         const STATS_START_DATE = '2026-12-14';
@@ -528,6 +553,14 @@
                     const currentModalName = document.getElementById('player-detail-name').innerText;
                     if (currentModalName && !document.getElementById('modal-player-detail').classList.contains('hidden')) {
                         document.getElementById('player-detail-img').src = getPlayerImage(currentModalName, true);
+                    }
+
+                    if (currentReceiptModalSessionId && !document.getElementById('modal-result').classList.contains('hidden')) {
+                        const openSess = getSessionById(currentReceiptModalSessionId);
+                        const box = document.getElementById('modal-result-box');
+                        if (openSess && box) {
+                            box.style.setProperty('--receipt-bg', `url("${getSessionBackgroundUrl(openSess)}")`);
+                        }
                     }
                 }
             }
@@ -762,6 +795,16 @@
             let minDur = Math.min(...candidates.map(c => c.calcDuration));
             let champs = candidates.filter(c => c.calcDuration === minDur).map(c => c.name);
             return { maxTrophy, champNames: champs };
+        }
+
+        // Jika ada tepat 1 juara harian -> pakai foto profil juara tsb; jika belum ada juara atau juara >= 2 -> pakai bg2.jpg
+        function getSessionBackgroundUrl(session) {
+            if (!session || !Array.isArray(session.players)) return './bg2.jpg';
+            const { champNames } = getSessionChampions(session);
+            if (champNames.length === 1) {
+                return getPlayerImage(champNames[0], true);
+            }
+            return './bg2.jpg';
         }
 
         function getPlayerTimeSummary(player) {
@@ -1295,6 +1338,7 @@
             historySessions.forEach(session => {
                 let { champNames } = getSessionChampions(session);
                 let champHtml = champNames.length > 0 ? `<p class="text-xs text-yellow-500 mt-1 font-bold"><i class="fa-solid fa-crown"></i> Juara: ${champNames.join(', ')}</p>` : '';
+                const bgUrl = getSessionBackgroundUrl(session);
 
                 const showDetailedStats = isStatsEnabledForSession(session);
                 const totalSewa = session.totalSewa || 0;
@@ -1317,51 +1361,51 @@
                         : generateTrophies(p.trophies);
 
                     strukHtml += `
-                    <div class="flex justify-between items-center bg-slate-900/50 p-3 rounded-xl border border-slate-700/50 mb-2 gap-2">
+                    <div class="flex justify-between items-center bg-slate-900/75 backdrop-blur-xs p-3 rounded-xl border border-slate-700/60 mb-2 gap-2 shadow-sm">
                         <div class="flex items-center gap-3 min-w-0">
                             <img src="${getPlayerImage(p.name)}" alt="${p.name}" onclick="showPlayerDetail('${p.name}')" class="w-9 h-9 rounded-full object-cover border-2 border-slate-600 shadow-sm shrink-0 cursor-pointer hover:scale-110 transition-transform active:scale-95">
                             <div class="min-w-0">
-                                <div class="font-bold text-sm text-slate-200 flex items-center gap-1 truncate">${p.name} ${champNames.includes(p.name) ? '<i class="fa-solid fa-crown text-yellow-500 text-xs shrink-0"></i>' : ''}</div>
-                                <div class="text-xs text-slate-400 mt-0.5">${p.timeStr}${formatDuration(p.calcDuration)} main</div>
+                                <div class="font-bold text-sm text-slate-100 flex items-center gap-1 truncate">${p.name} ${champNames.includes(p.name) ? '<i class="fa-solid fa-crown text-yellow-500 text-xs shrink-0"></i>' : ''}</div>
+                                <div class="text-xs text-slate-300/80 mt-0.5">${p.timeStr}${formatDuration(p.calcDuration)} main</div>
                             </div>
                         </div>
                         <div class="text-right shrink-0">
                             <div class="font-bold text-blue-400 text-sm">${formatRupiah(totalBayar)}</div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">${statsDisplay}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${statsDisplay}</div>
                         </div>
                     </div>`;
                 });
 
                 html += `
-                <div class="bg-slate-800/90 rounded-2xl border border-slate-700 overflow-hidden shadow-lg backdrop-blur-sm riwayat-card mb-4" data-session-id="${session.id}">
-                    <div class="p-4 bg-slate-900/50 cursor-pointer hover:bg-slate-800 transition" onclick="this.nextElementSibling.classList.toggle('hidden')">
+                <div class="riwayat-card-bg rounded-2xl border border-slate-700 overflow-hidden shadow-lg riwayat-card mb-4" data-session-id="${session.id}" style="--card-bg: url(&quot;${bgUrl}&quot;)">
+                    <div class="p-4 bg-slate-900/60 cursor-pointer hover:bg-slate-900/45 transition-colors" onclick="this.nextElementSibling.classList.toggle('hidden')">
                         <div class="flex justify-between items-start">
                             <div>
-                                <h3 class="font-bold text-orange-400">${session.title}</h3>
-                                <p class="text-xs text-slate-400 mt-1">${session.players.length} Pemain | Tagihan Rp ${formatRupiah(totalBillSum).replace('Rp','')}</p>
+                                <h3 class="font-bold text-orange-400 drop-shadow-sm">${session.title}</h3>
+                                <p class="text-xs text-slate-300/90 mt-1">${session.players.length} Pemain | Tagihan Rp ${formatRupiah(totalBillSum).replace('Rp','')}</p>
                                 ${champHtml}
                             </div>
-                            <i class="fa-solid fa-chevron-down text-slate-500 mt-1"></i>
+                            <i class="fa-solid fa-chevron-down text-slate-400 mt-1"></i>
                         </div>
                     </div>
                     
                     <div class="hidden riwayat-detail">
-                        <div class="hist-struk p-4 border-t border-slate-700 bg-slate-800/90">
+                        <div class="hist-struk p-4 border-t border-slate-700/80 bg-slate-900/35">
                             <div class="mb-4">
-                                <h4 class="text-xs text-slate-400 font-bold mb-3 uppercase tracking-wider text-center">Struk Sesi & Pembayaran</h4>
+                                <h4 class="text-xs text-slate-300 font-bold mb-3 uppercase tracking-wider text-center drop-shadow-sm">Struk Sesi & Pembayaran</h4>
                                 <div class="space-y-2">${strukHtml}</div>
-                                <div class="flex justify-between items-center text-xs mt-3 pt-3 border-t border-slate-700">
-                                    <span class="text-slate-400">Total Waktu: ${formatDuration(overallMins)}</span>
+                                <div class="flex justify-between items-center text-xs mt-3 pt-3 border-t border-slate-700/80">
+                                    <span class="text-slate-300">Total Waktu: ${formatDuration(overallMins)}</span>
                                     <span class="font-bold text-orange-400">Total: ${formatRupiah(totalBillSum)}</span>
                                 </div>
                             </div>
                             <div class="flex gap-2">
-                                <button onclick="openHistoryEdit('${session.id}', this)" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-bold py-2 rounded-xl text-sm transition shadow-md"><i class="fa-solid fa-pen mr-1"></i> Edit Sesi</button>
-                                <button onclick="deleteSession('${session.id}', this)" class="bg-red-600 hover:bg-red-500 text-white font-bold py-2 px-3 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2 whitespace-nowrap"><i class="fa-solid fa-trash"></i> Hapus Sesi</button>
+                                <button onclick="openHistoryEdit('${session.id}', this)" class="flex-1 bg-slate-700/90 hover:bg-slate-600 text-white font-bold py-2 rounded-xl text-sm transition shadow-md"><i class="fa-solid fa-pen mr-1"></i> Edit Sesi</button>
+                                <button onclick="deleteSession('${session.id}', this)" class="bg-red-600/90 hover:bg-red-500 text-white font-bold py-2 px-3 rounded-xl text-sm transition shadow-md flex items-center justify-center gap-2 whitespace-nowrap"><i class="fa-solid fa-trash"></i> Hapus Sesi</button>
                             </div>
                         </div>
 
-                        <div class="hist-edit hidden p-4 border-t border-slate-700 bg-slate-800/90">
+                        <div class="hist-edit hidden p-4 border-t border-slate-700 bg-slate-900/85">
                             <div class="flex justify-between items-center mb-4">
                                 <h4 class="font-bold text-slate-300 text-sm"><i class="fa-solid fa-pen-to-square text-orange-400 mr-1"></i> Mode Edit</h4>
                                 <button onclick="closeHistoryEdit('${session.id}', this)" class="text-xs bg-slate-700 px-3 py-1.5 rounded-lg font-bold text-slate-300 hover:text-white transition">Selesai Edit</button>
@@ -1464,6 +1508,7 @@
         window.closeModal = () => {
             const modal = document.getElementById('modal-result');
             const box = document.getElementById('modal-result-box');
+            currentReceiptModalSessionId = null;
             if (!modal || modal.classList.contains('hidden')) return;
             modal.classList.remove('opacity-100');
             modal.classList.add('opacity-0');
@@ -1481,8 +1526,11 @@
             const session = getSessionById(sessionId);
             if (!session || session.players.length === 0) return showToast("Tidak ada pemain", "error");
             
+            currentReceiptModalSessionId = session.id;
             const showDetailedStats = isStatsEnabledForSession(session);
             let { champNames } = getSessionChampions(session);
+            const bgUrl = getSessionBackgroundUrl(session);
+
             let globalMin = Infinity, globalMax = 0, totalIndividualMins = 0; 
             const tempPlayers = session.players.map(p => {
                 let timeSummary = getPlayerTimeSummary(p);
@@ -1536,6 +1584,7 @@
 
             const modal = document.getElementById('modal-result');
             const box = document.getElementById('modal-result-box');
+            box.style.setProperty('--receipt-bg', `url("${bgUrl}")`);
             clearTimeout(window.__receiptModalTimer);
             modal.classList.remove('hidden');
             void modal.offsetWidth;
