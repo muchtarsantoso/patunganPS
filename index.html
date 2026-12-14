@@ -23,11 +23,51 @@
             z-index: -1;
             opacity: 0.22;
             pointer-events: none;
-            /* Ganti 'bg.jpg' sesuai nama file gambar yang Anda simpan di GitHub */
             background-image: url('./bg.jpg');
             background-position: center center;
             background-size: cover;
             background-repeat: no-repeat;
+        }
+
+        /* Background khusus kotak Struk Sementara / Hitung Final */
+        .receipt-modal-card {
+            position: relative;
+            background-color: #162033;
+            transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.32s ease-out;
+        }
+
+        .receipt-modal-card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            opacity: 0.32;
+            pointer-events: none;
+            background-image: url('./bg2.jpg');
+            background-position: center center;
+            background-size: cover;
+            background-repeat: no-repeat;
+        }
+
+        .receipt-modal-card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes receiptCardSlideUp {
+            0% {
+                opacity: 0;
+                transform: translateY(14px) scale(0.97);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .receipt-item-animate {
+            opacity: 0;
+            animation: receiptCardSlideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         .gaming-gradient { background: linear-gradient(135deg, #ef4444 0%, #f97316 100%); }
@@ -138,10 +178,10 @@
                 <div id="player-list-current_active" class="space-y-3"></div>
 
                 <div class="grid grid-cols-2 gap-3 mt-4">
-                    <button onclick="showReviewModal('current_active')" class="bg-blue-600/90 hover:bg-blue-500 text-white font-bold py-3 px-2 rounded-xl text-sm transition-colors shadow-lg flex items-center justify-center gap-2">
+                    <button onclick="showReviewModal('current_active')" class="bg-blue-600/90 hover:bg-blue-500 active:scale-95 text-white font-bold py-3 px-2 rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2">
                         <i class="fa-solid fa-eye"></i> Review Sementara
                     </button>
-                    <button onclick="stopAllTimers()" class="bg-slate-700/90 hover:bg-slate-600 text-white font-bold py-3 px-2 rounded-xl text-sm transition-colors shadow-lg flex items-center justify-center gap-2">
+                    <button onclick="stopAllTimers()" class="bg-slate-700/90 hover:bg-slate-600 active:scale-95 text-white font-bold py-3 px-2 rounded-xl text-sm transition-all shadow-lg flex items-center justify-center gap-2">
                         <i class="fa-solid fa-stop"></i> Selesaikan Sesi
                     </button>
                 </div>
@@ -156,7 +196,7 @@
                                 <input type="number" id="total-sewa" class="w-full bg-slate-900 border border-slate-700 rounded-xl pl-10 pr-4 py-2 text-white focus:outline-none focus:border-orange-500 transition-colors text-lg font-bold" placeholder="0" onchange="updateTotalSewa('current_active', this.value)">
                             </div>
                         </div>
-                        <button onclick="showFinalizeModal()" class="w-full gaming-gradient hover:opacity-90 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2">
+                        <button onclick="showFinalizeModal()" class="w-full gaming-gradient hover:opacity-90 active:scale-98 text-white font-bold py-3 px-4 rounded-xl shadow-lg transition-all flex items-center justify-center gap-2">
                             <i class="fa-solid fa-check-double"></i> Hitung & Simpan Sesi
                         </button>
                     </div>
@@ -269,21 +309,21 @@
         </div>
     </div>
 
-    <!-- MODAL: RECEIPT -->
-    <div id="modal-result" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex flex-col justify-end sm:justify-center items-center">
-        <div class="bg-slate-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden border border-slate-700">
+    <!-- MODAL: RECEIPT (RATA TENGAH + BACKGROUND bg2.jpg + ANIMASI HALUS) -->
+    <div id="modal-result" onclick="if(event.target === this) closeModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex justify-center items-center p-4 opacity-0 transition-opacity duration-300 ease-out">
+        <div id="modal-result-box" class="receipt-modal-card w-full max-w-md rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.8)] overflow-hidden border border-slate-700/80 opacity-0 scale-90 translate-y-6">
             <div class="p-6">
-                <h2 class="text-2xl font-bold text-center mb-1" id="modal-receipt-title">Struk Patungan</h2>
-                <p class="text-center text-slate-400 text-sm mb-6" id="modal-date-info">Sesi Hari Ini</p>
-                <div class="space-y-4 max-h-[50vh] overflow-y-auto hide-scrollbar mb-6" id="receipt-list"></div>
-                <div class="border-t border-slate-700 pt-4 mb-6">
+                <h2 class="text-2xl font-bold text-center mb-1 drop-shadow" id="modal-receipt-title">Struk Patungan</h2>
+                <p class="text-center text-slate-300/90 text-sm mb-6 drop-shadow-sm" id="modal-date-info">Sesi Hari Ini</p>
+                <div class="space-y-3 max-h-[50vh] overflow-y-auto hide-scrollbar mb-6" id="receipt-list"></div>
+                <div class="border-t border-slate-700/80 pt-4 mb-6">
                     <div class="flex justify-between items-center mb-1">
-                        <span class="text-slate-400 text-sm">Total Waktu Main Sesi</span>
-                        <span class="font-bold text-slate-200" id="receipt-total-time">0j 0m</span>
+                        <span class="text-slate-300 text-sm">Total Waktu Main Sesi</span>
+                        <span class="font-bold text-slate-100" id="receipt-total-time">0j 0m</span>
                     </div>
-                    <div class="flex justify-between items-center text-lg mt-2 pt-2 border-t border-slate-700/50">
-                        <span class="text-slate-300 font-medium" id="receipt-total-label">Total Tagihan</span>
-                        <span class="font-bold text-orange-400" id="receipt-total-collected">Rp 0</span>
+                    <div class="flex justify-between items-center text-lg mt-2 pt-2 border-t border-slate-700/60">
+                        <span class="text-slate-200 font-medium" id="receipt-total-label">Total Tagihan</span>
+                        <span class="font-bold text-orange-400 drop-shadow-sm" id="receipt-total-collected">Rp 0</span>
                     </div>
                 </div>
                 <div class="flex gap-3" id="receipt-buttons"></div>
@@ -641,7 +681,7 @@
         const generateTrophies = (count) => { return (!count || count <= 0) ? '0' : `${count} <span class="text-xs ml-1">${'🏆'.repeat(count)}</span>`; };
         const generateRunnerUps = (count) => { return (!count || count <= 0) ? '0' : `${count} <span class="text-xs ml-1">${'🥈'.repeat(count)}</span>`; };
 
-        // Trofi saja di atas + badge terpisah: FINAL 5X | ✅5X | ❌5X | 📊50%
+        // Trofi saja di atas + badge terpisah: FINAL 5X | ✅5 | ❌5 | 📊50%
         // Jika Runner-Up (Final), Menang, dan Kalah masih 0 semua -> tampilkan trofi saja seperti biasanya
         const generateReceiptStatsDisplay = (trophies = 0, runnerUps = 0, wins = 0, losses = 0) => {
             const t = trophies || 0;
@@ -1421,7 +1461,19 @@
             listEl.innerHTML = html;
         }
 
-        window.closeModal = () => { document.getElementById('modal-result').classList.add('hidden'); };
+        window.closeModal = () => {
+            const modal = document.getElementById('modal-result');
+            const box = document.getElementById('modal-result-box');
+            if (!modal || modal.classList.contains('hidden')) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            box.classList.remove('opacity-100', 'scale-100', 'translate-y-0');
+            box.classList.add('opacity-0', 'scale-90', 'translate-y-6');
+            clearTimeout(window.__receiptModalTimer);
+            window.__receiptModalTimer = setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
         window.showReviewModal = (sessionId) => { calculateAndShowModal(sessionId, false); };
         window.showFinalizeModal = () => { calculateAndShowModal('current_active', true); };
 
@@ -1448,7 +1500,7 @@
 
             let totalBillSum = 0; let receiptHtml = '';
             
-            tempPlayers.forEach(p => {
+            tempPlayers.forEach((p, idx) => {
                 let totalBayar = Math.round(totalIndividualMins > 0 ? (p.calcDuration / totalIndividualMins) * efektifTotalSewa : 0);
                 totalBillSum += totalBayar;
                 const statsDisplay = showDetailedStats
@@ -1456,17 +1508,17 @@
                     : generateTrophies(p.trophies);
 
                 receiptHtml += `
-                <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-700/50 flex justify-between items-center gap-2">
+                <div style="animation-delay: ${80 + idx * 65}ms" class="receipt-item-animate bg-slate-900/75 backdrop-blur-xs p-3 rounded-xl border border-slate-700/60 flex justify-between items-center gap-2 shadow-md">
                     <div class="flex items-center gap-3 min-w-0">
                         <img src="${getPlayerImage(p.name)}" alt="${p.name}" onclick="showPlayerDetail('${p.name}')" class="w-9 h-9 rounded-full object-cover border-2 border-slate-600 shadow-sm shrink-0 cursor-pointer hover:scale-110 transition-transform active:scale-95">
                         <div class="min-w-0">
                             <div class="font-bold flex items-center gap-1 truncate">${p.name} ${champNames.includes(p.name) ? '<i class="fa-solid fa-crown text-yellow-500 text-xs shrink-0"></i>' : ''}</div>
-                            <div class="text-xs text-slate-400 mt-0.5">${p.timeStr}${formatDuration(p.calcDuration)} main</div>
+                            <div class="text-xs text-slate-300/80 mt-0.5">${p.timeStr}${formatDuration(p.calcDuration)} main</div>
                         </div>
                     </div>
                     <div class="font-bold text-blue-400 text-right shrink-0">
                         ${formatRupiah(totalBayar)}
-                        <div class="text-[10px] text-slate-500 font-normal mt-0.5 text-right">${statsDisplay}</div>
+                        <div class="text-[10px] text-slate-400 font-normal mt-0.5 text-right">${statsDisplay}</div>
                     </div>
                 </div>`;
             });
@@ -1478,10 +1530,21 @@
             document.getElementById('modal-date-info').innerText = isFinalizing ? session.title : `${session.title} (Estimasi 8k/jam)`;
             document.getElementById('receipt-total-label').innerText = isFinalizing ? "Total Tagihan Final" : "Estimasi Tagihan Sesi";
 
-            let btns = `<button onclick="closeModal()" class="flex-1 py-3 rounded-xl font-semibold bg-slate-700 hover:bg-slate-600 transition-colors">Tutup</button>`;
-            if (isFinalizing) btns += `<button onclick="executeFinalizeSession()" class="flex-1 py-3 rounded-xl font-semibold gaming-gradient hover:opacity-90 text-white shadow-lg shadow-orange-500/30">SELESAI (Simpan)</button>`;
+            let btns = `<button onclick="closeModal()" class="flex-1 py-3 rounded-xl font-semibold bg-slate-700/90 hover:bg-slate-600 active:scale-95 transition-all">Tutup</button>`;
+            if (isFinalizing) btns += `<button onclick="executeFinalizeSession()" class="flex-1 py-3 rounded-xl font-semibold gaming-gradient hover:opacity-90 active:scale-95 text-white shadow-lg shadow-orange-500/30 transition-all">SELESAI (Simpan)</button>`;
             document.getElementById('receipt-buttons').innerHTML = btns;
-            document.getElementById('modal-result').classList.remove('hidden');
+
+            const modal = document.getElementById('modal-result');
+            const box = document.getElementById('modal-result-box');
+            clearTimeout(window.__receiptModalTimer);
+            modal.classList.remove('hidden');
+            void modal.offsetWidth;
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.classList.add('opacity-100');
+                box.classList.remove('opacity-0', 'scale-90', 'translate-y-6');
+                box.classList.add('opacity-100', 'scale-100', 'translate-y-0');
+            });
         }
 
         window.executeFinalizeSession = async () => {
