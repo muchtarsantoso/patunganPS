@@ -66,10 +66,41 @@
     <input type="file" id="hidden-photo-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
 
     <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-        <div class="max-w-md mx-auto px-4 py-4 flex justify-center items-center">
-            <h1 class="text-2xl font-bold gaming-text flex items-center gap-2">
+        <div class="max-w-md mx-auto px-4 py-4 flex justify-between items-center relative">
+            <div class="w-9"></div>
+            <h1 class="text-xl sm:text-2xl font-bold gaming-text flex items-center gap-2 text-center">
                 <i class="fa-solid fa-gamepad"></i> DKriuk PS Championship
             </h1>
+            <!-- TOMBOL GARIS TIGA POJOK KANAN ATAS -->
+            <div class="relative">
+                <button id="btn-header-menu" onclick="toggleHeaderMenu(event)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-200 transition-colors relative" title="Menu">
+                    <i class="fa-solid fa-bars text-base"></i>
+                    <span id="login-status-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-green-500 border-2 border-slate-900"></span>
+                </button>
+
+                <!-- DROPDOWN MENU GARIS TIGA -->
+                <div id="header-dropdown-menu" class="hidden absolute right-0 mt-2 w-56 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-2 z-[60]">
+                    <div id="menu-logged-out-section">
+                        <div class="px-3 py-2 text-[11px] text-slate-400 border-b border-slate-700/70 mb-1.5">
+                            Status: <span class="text-slate-200 font-bold">Mode Biasa</span>
+                        </div>
+                        <button onclick="openLoginModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-orange-400 hover:bg-slate-700/80 transition-colors">
+                            <i class="fa-solid fa-right-to-bracket w-4 text-center"></i> Login
+                        </button>
+                    </div>
+                    <div id="menu-logged-in-section" class="hidden">
+                        <div class="px-3 py-2 text-[11px] text-slate-400 border-b border-slate-700/70 mb-1.5">
+                            <div class="flex items-center gap-1.5 text-green-400 font-bold">
+                                <span class="w-2 h-2 rounded-full bg-green-500"></span> Mode Login Aktif
+                            </div>
+                            <div class="text-slate-300 font-semibold mt-0.5">ID: 08811168230</div>
+                        </div>
+                        <button onclick="logoutMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-red-400 hover:bg-red-500/15 transition-colors">
+                            <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
         <div class="flex max-w-md mx-auto border-b border-slate-800 text-sm sm:text-base">
             <button id="tab-sesi" class="flex-1 py-3 text-center font-semibold text-orange-400 border-b-2 border-orange-500 transition-colors" onclick="switchTab('sesi')">
@@ -195,6 +226,41 @@
         </div>
     </main>
 
+    <!-- MODAL: LOGIN -->
+    <div id="modal-login" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[350] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-700 p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-full bg-orange-500/15 text-orange-400 flex items-center justify-center">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-extrabold text-white">Login Admin</h2>
+                        <p class="text-[11px] text-slate-400">Aktifkan kontrol Final & Menang/Kalah</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Username</label>
+                    <input id="login-username-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Masukkan username" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-white font-semibold outline-none focus:border-orange-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
+                    <input id="login-password-input" type="password" inputmode="numeric" autocomplete="off" onkeydown="if(event.key==='Enter') submitLogin()" placeholder="Masukkan password" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-white font-semibold outline-none focus:border-orange-500">
+                </div>
+                <p id="login-error-msg" class="hidden text-xs text-red-400 font-semibold">Username atau password salah!</p>
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeLoginModal()" class="flex-1 rounded-xl bg-slate-700 hover:bg-slate-600 py-3 font-bold text-slate-200 transition-colors">Batal</button>
+                    <button type="button" onclick="submitLogin()" class="flex-1 rounded-xl gaming-gradient hover:opacity-90 py-3 font-bold text-white shadow-lg shadow-orange-500/25 transition-opacity">Login</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: ADD PLAYER -->
     <div id="modal-add-time" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex flex-col justify-center items-center p-4">
         <div class="bg-slate-800 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-700 p-6">
@@ -301,16 +367,16 @@
         <span id="toast-msg" class="text-sm font-medium">Message</span>
     </div>
 
-    <!-- Modal keamanan untuk edit/hapus sesi riwayat & runner-up -->
+    <!-- Modal keamanan untuk edit/hapus sesi riwayat -->
     <div id="session-password-modal" class="hidden fixed inset-0 z-[300] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="session-password-title">
         <div class="w-full max-w-sm rounded-2xl border border-red-500/40 bg-slate-900 p-5 shadow-2xl">
             <div class="flex items-center gap-3 mb-3">
                 <div class="w-10 h-10 rounded-full bg-red-500/15 text-red-400 flex items-center justify-center"><i class="fa-solid fa-lock"></i></div>
                 <h2 id="session-password-title" class="text-lg font-extrabold text-white">Akses Dibatasi</h2>
             </div>
-            <p id="session-password-desc" class="text-sm font-bold text-red-300 leading-relaxed mb-4">MINTA MUCHTAR UNTUK EDIT/HAPUS. DASAR KROCO!!!</p>
+            <p class="text-sm font-bold text-red-300 leading-relaxed mb-4">MINTA MUCHTAR UNTUK EDIT/HAPUS. DASAR KROCO!!!</p>
             <label for="session-password-input" class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Masukkan password</label>
-            <input id="session-password-input" type="password" inputmode="numeric" maxlength="10" autocomplete="off" onkeydown="if(event.key==='Enter') submitSessionPassword()" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.5em] text-white outline-none focus:border-orange-500" placeholder="••">
+            <input id="session-password-input" type="password" inputmode="numeric" maxlength="1" autocomplete="off" onkeydown="if(event.key==='Enter') submitSessionPassword()" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-4 py-3 text-center text-2xl font-extrabold tracking-[0.5em] text-white outline-none focus:border-orange-500" placeholder="•">
             <p id="session-password-error" class="hidden text-xs text-red-400 mt-2">Password salah. Akses ditolak.</p>
             <div class="flex gap-3 mt-5">
                 <button type="button" onclick="cancelSessionPassword()" class="flex-1 rounded-xl bg-slate-700 py-3 font-bold text-slate-200">Batal</button>
@@ -337,6 +403,82 @@
         let allSessions = []; let activeSession = null; let historySessions = []; let clockInterval = null;
         const defaultPlayerNames = ["Jun", "Muchtar", "Ekky", "Ramdan", "Rendy", "Widi"];
         let selectedNewPlayers = []; let currentAddPlayerSessionId = null;
+
+        // ================= SISTEM LOGIN MODE (PERSISTENT PER HP) =========
+        const LOGIN_STORAGE_KEY = 'dkriuk_ps_logged_in';
+        const VALID_LOGIN_USER = '08811168230';
+        const VALID_LOGIN_PASS = '123';
+
+        let isLoggedIn = localStorage.getItem(LOGIN_STORAGE_KEY) === 'true';
+
+        function syncLoginUI() {
+            const dot = document.getElementById('login-status-dot');
+            const loggedOutSec = document.getElementById('menu-logged-out-section');
+            const loggedInSec = document.getElementById('menu-logged-in-section');
+            if (isLoggedIn) {
+                if (dot) dot.classList.remove('hidden');
+                if (loggedOutSec) loggedOutSec.classList.add('hidden');
+                if (loggedInSec) loggedInSec.classList.remove('hidden');
+            } else {
+                if (dot) dot.classList.add('hidden');
+                if (loggedOutSec) loggedOutSec.classList.remove('hidden');
+                if (loggedInSec) loggedInSec.classList.add('hidden');
+            }
+        }
+        syncLoginUI();
+
+        window.toggleHeaderMenu = (e) => {
+            if (e) e.stopPropagation();
+            document.getElementById('header-dropdown-menu').classList.toggle('hidden');
+        };
+
+        document.addEventListener('click', (e) => {
+            const menu = document.getElementById('header-dropdown-menu');
+            const btn = document.getElementById('btn-header-menu');
+            if (menu && !menu.classList.contains('hidden') && !menu.contains(e.target) && !btn.contains(e.target)) {
+                menu.classList.add('hidden');
+            }
+        });
+
+        window.openLoginModal = () => {
+            document.getElementById('header-dropdown-menu').classList.add('hidden');
+            document.getElementById('login-error-msg').classList.add('hidden');
+            document.getElementById('login-username-input').value = '';
+            document.getElementById('login-password-input').value = '';
+            document.getElementById('modal-login').classList.remove('hidden');
+            setTimeout(() => document.getElementById('login-username-input').focus(), 50);
+        };
+
+        window.closeLoginModal = () => {
+            document.getElementById('modal-login').classList.add('hidden');
+        };
+
+        window.submitLogin = () => {
+            const u = document.getElementById('login-username-input').value.trim();
+            const p = document.getElementById('login-password-input').value.trim();
+            if (u === VALID_LOGIN_USER && p === VALID_LOGIN_PASS) {
+                isLoggedIn = true;
+                localStorage.setItem(LOGIN_STORAGE_KEY, 'true');
+                syncLoginUI();
+                closeLoginModal();
+                renderMainActiveSession();
+                renderHistoryTab();
+                showToast("Berhasil Login! Tombol Final & Match aktif.", "success");
+            } else {
+                document.getElementById('login-error-msg').classList.remove('hidden');
+            }
+        };
+
+        window.logoutMode = () => {
+            document.getElementById('header-dropdown-menu').classList.add('hidden');
+            isLoggedIn = false;
+            localStorage.removeItem(LOGIN_STORAGE_KEY);
+            syncLoginUI();
+            renderMainActiveSession();
+            renderHistoryTab();
+            showToast("Anda telah Logout (Mode Biasa).", "info");
+        };
+        // ================================================================
 
         // ================= HELPER FOTO PROFIL & CUSTOM =================
         let customPlayerImages = {};
@@ -505,13 +647,31 @@
         const generateTrophies = (count) => { return (!count || count <= 0) ? '0' : `${count} <span class="text-xs ml-1">${'🏆'.repeat(count)}</span>`; };
         const generateRunnerUps = (count) => { return (!count || count <= 0) ? '0' : `${count} <span class="text-xs ml-1">${'🥈'.repeat(count)}</span>`; };
 
-        // VERSI 1: Format Rasio Trofi / Total Final (contoh: 3/5 🏆🏆🏆)
-        const generateReceiptFinalDisplay = (trophies = 0, runnerUps = 0) => {
+        // VERSI 3: Gabungan rasio 3/5 🏆🏆🏆 + badge FINAL 5X + rasio Match Menang/Kalah & Rate %
+        const generateReceiptStatsDisplay = (trophies = 0, runnerUps = 0, wins = 0, losses = 0) => {
             const t = trophies || 0;
             const r = runnerUps || 0;
             const totalFinal = t + r;
             const trophyIcons = t > 0 ? ` <span class="text-xs ml-0.5">${'🏆'.repeat(t)}</span>` : '';
-            return `<span class="text-slate-300 font-semibold">${t}/${totalFinal}</span>${trophyIcons}`;
+            const finalBadgeClass = totalFinal > 0
+                ? 'bg-orange-500/15 border-orange-500/30 text-orange-300'
+                : 'bg-slate-800 border-slate-700 text-slate-500';
+
+            const w = wins || 0;
+            const l = losses || 0;
+            const totalMatch = w + l;
+            const winRate = totalMatch > 0 ? Math.round((w / totalMatch) * 100) : 0;
+            const matchBadgeClass = totalMatch > 0
+                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+                : 'bg-slate-800 border-slate-700 text-slate-500';
+
+            return `
+                <div><span class="text-slate-300 font-semibold">${t}/${totalFinal}</span>${trophyIcons}</div>
+                <div class="mt-1 flex flex-wrap justify-end gap-1">
+                    <span class="inline-block px-1.5 py-0.5 rounded border ${finalBadgeClass} font-bold text-[9px] tracking-wider uppercase">FINAL ${totalFinal}X</span>
+                    <span class="inline-block px-1.5 py-0.5 rounded border ${matchBadgeClass} font-bold text-[9px] tracking-wider">Match ${w}/${totalMatch} • Rate ${winRate}%</span>
+                </div>
+            `;
         };
 
         const formatDateToTitle = (dateString) => {
@@ -577,9 +737,9 @@
                 await setDoc(doc(db, 'ps_sessions', 'restore_5nov'), {
                     isActive: false, sessionDate: '2026-11-05', title: 'Sesi Kamis, 5 Nov 2026', totalSewa: 0,
                     players: [
-                        { id: 'p_1', name: 'Jun', trophies: 3, runnerUps: 0, timeLogs: [{start: t5, end: e5}] },
-                        { id: 'p_2', name: 'Ekky', trophies: 0, runnerUps: 0, timeLogs: [{start: t5, end: e5}] },
-                        { id: 'p_3', name: 'Rendy', trophies: 3, runnerUps: 0, timeLogs: [{start: t5, end: e5}] }
+                        { id: 'p_1', name: 'Jun', trophies: 3, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t5, end: e5}] },
+                        { id: 'p_2', name: 'Ekky', trophies: 0, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t5, end: e5}] },
+                        { id: 'p_3', name: 'Rendy', trophies: 3, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t5, end: e5}] }
                     ]
                 });
                 
@@ -588,9 +748,9 @@
                 await setDoc(doc(db, 'ps_sessions', 'restore_3nov'), {
                     isActive: false, sessionDate: '2026-11-03', title: 'Sesi Selasa, 3 Nov 2026', totalSewa: 37000,
                     players: [
-                        { id: 'p_4', name: 'Ekky', trophies: 4, runnerUps: 0, timeLogs: [{start: t3, end: e3}] },
-                        { id: 'p_5', name: 'Widi', trophies: 2, runnerUps: 0, timeLogs: [{start: t3, end: e3}] },
-                        { id: 'p_6', name: 'Muchtar', trophies: 1, runnerUps: 0, timeLogs: [{start: t3, end: e3}] }
+                        { id: 'p_4', name: 'Ekky', trophies: 4, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t3, end: e3}] },
+                        { id: 'p_5', name: 'Widi', trophies: 2, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t3, end: e3}] },
+                        { id: 'p_6', name: 'Muchtar', trophies: 1, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t3, end: e3}] }
                     ]
                 });
 
@@ -599,11 +759,11 @@
                 await setDoc(doc(db, 'ps_sessions', 'restore_2nov'), {
                     isActive: false, sessionDate: '2026-11-02', title: 'Sesi Senin, 2 Nov 2026', totalSewa: 92001,
                     players: [
-                        { id: 'p_7', name: 'Jun', trophies: 5, runnerUps: 0, timeLogs: [{start: t2, end: e2}] },
-                        { id: 'p_8', name: 'Ramdan', trophies: 2, runnerUps: 0, timeLogs: [{start: t2, end: e2}] },
-                        { id: 'p_9', name: 'Rendy', trophies: 1, runnerUps: 0, timeLogs: [{start: t2, end: e2}] },
-                        { id: 'p_10', name: 'Ekky', trophies: 0, runnerUps: 0, timeLogs: [{start: t2, end: e2}] },
-                        { id: 'p_11', name: 'Muchtar', trophies: 0, runnerUps: 0, timeLogs: [{start: t2, end: e2}] }
+                        { id: 'p_7', name: 'Jun', trophies: 5, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t2, end: e2}] },
+                        { id: 'p_8', name: 'Ramdan', trophies: 2, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t2, end: e2}] },
+                        { id: 'p_9', name: 'Rendy', trophies: 1, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t2, end: e2}] },
+                        { id: 'p_10', name: 'Ekky', trophies: 0, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t2, end: e2}] },
+                        { id: 'p_11', name: 'Muchtar', trophies: 0, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t2, end: e2}] }
                     ]
                 });
 
@@ -612,10 +772,10 @@
                 await setDoc(doc(db, 'ps_sessions', 'restore_31okt'), {
                     isActive: false, sessionDate: '2026-10-31', title: 'Sesi Sabtu, 31 Okt 2026', totalSewa: 102000,
                     players: [
-                        { id: 'p_12', name: 'Ramdan', trophies: 6, runnerUps: 0, timeLogs: [{start: t31, end: e31}] },
-                        { id: 'p_13', name: 'Rendy', trophies: 3, runnerUps: 0, timeLogs: [{start: t31, end: e31}] },
-                        { id: 'p_14', name: 'Muchtar', trophies: 2, runnerUps: 0, timeLogs: [{start: t31, end: e31}] },
-                        { id: 'p_15', name: 'Jun', trophies: 1, runnerUps: 0, timeLogs: [{start: t31, end: e31}] }
+                        { id: 'p_12', name: 'Ramdan', trophies: 6, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t31, end: e31}] },
+                        { id: 'p_13', name: 'Rendy', trophies: 3, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t31, end: e31}] },
+                        { id: 'p_14', name: 'Muchtar', trophies: 2, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t31, end: e31}] },
+                        { id: 'p_15', name: 'Jun', trophies: 1, runnerUps: 0, wins: 0, losses: 0, timeLogs: [{start: t31, end: e31}] }
                     ]
                 });
                 
@@ -717,6 +877,8 @@
                 timeLogs: [{ start: startTime, end: isHistory ? startTime : null }],
                 trophies: 0,
                 runnerUps: 0,
+                wins: 0,
+                losses: 0,
                 isActive: !isHistory
             }));
             try {
@@ -737,22 +899,13 @@
             }
         };
 
-        // Pengaman akses edit/hapus sesi riwayat & runner-up
+        // Pengaman akses edit/hapus sesi riwayat
         const deletingSessionIds = new Set();
         const authorizedEditSessionIds = new Set();
-        let runnerUpUnlocked = false;
         let passwordResolve = null;
-        let expectedSessionPassword = '5';
 
-        window.requestSessionPassword = (
-            expectedPass = '5',
-            titleText = 'Akses Dibatasi',
-            descText = 'MINTA MUCHTAR UNTUK EDIT/HAPUS. DASAR KROCO!!!'
-        ) => new Promise(resolve => {
-            expectedSessionPassword = String(expectedPass);
+        window.requestSessionPassword = () => new Promise(resolve => {
             passwordResolve = resolve;
-            document.getElementById('session-password-title').innerText = titleText;
-            document.getElementById('session-password-desc').innerText = descText;
             const modal = document.getElementById('session-password-modal');
             const input = document.getElementById('session-password-input');
             document.getElementById('session-password-error').classList.add('hidden');
@@ -769,7 +922,7 @@
 
         window.submitSessionPassword = () => {
             const input = document.getElementById('session-password-input');
-            if (input.value === expectedSessionPassword) {
+            if (input.value === '5') {
                 document.getElementById('session-password-modal').classList.add('hidden');
                 if (passwordResolve) passwordResolve(true);
                 passwordResolve = null;
@@ -782,7 +935,7 @@
         window.openHistoryEdit = async (sessionId, btnEl) => {
             const id = String(sessionId || '').trim();
             if (!id || id === 'current_active') return showToast('Fitur ini hanya untuk edit sesi riwayat.', 'error');
-            if (!(await requestSessionPassword('5'))) return;
+            if (!(await requestSessionPassword())) return;
             authorizedEditSessionIds.add(id);
             const container = btnEl.closest('.riwayat-detail');
             container.querySelector('.hist-struk').classList.add('hidden');
@@ -807,7 +960,7 @@
             if (id === 'current_active') {
                 return showToast("Sesi aktif tidak bisa dihapus dari Riwayat Sesi.", "error");
             }
-            if (!(await requestSessionPassword('5'))) return;
+            if (!(await requestSessionPassword())) return;
 
             if (deletingSessionIds.has(id)) return;
 
@@ -919,17 +1072,8 @@
         };
 
         window.updateRunnerUp = async (sessionId, playerId, delta) => {
+            if (!isLoggedIn) return showToast("Silakan login lewat menu pojok kanan atas.", "error");
             if (!hasHistoryEditAccess(sessionId)) return showToast("Akses edit ditolak", "error");
-            if (!runnerUpUnlocked) {
-                const ok = await requestSessionPassword(
-                    '15',
-                    'Kunci Runner-Up',
-                    'MASUKKAN PASSWORD KHUSUS UNTUK MENGUBAH DATA RUNNER-UP!'
-                );
-                if (!ok) return;
-                runnerUpUnlocked = true;
-                showToast("Tombol Runner-Up terbuka!", "success");
-            }
             try {
                 const session = getSessionById(sessionId); if (!session) return;
                 const updatedPlayers = session.players.map(p => {
@@ -939,7 +1083,23 @@
                      return p;
                  });
                 await updateDoc(doc(db, 'ps_sessions', session.id), { players: updatedPlayers });
-            } catch(err) { showToast("Gagal update runner-up", "error"); }
+            } catch(err) { showToast("Gagal update final", "error"); }
+        };
+
+        window.updateMatchStats = async (sessionId, playerId, field, delta) => {
+            if (!isLoggedIn) return showToast("Silakan login lewat menu pojok kanan atas.", "error");
+            if (!hasHistoryEditAccess(sessionId)) return showToast("Akses edit ditolak", "error");
+            try {
+                const session = getSessionById(sessionId); if (!session) return;
+                const updatedPlayers = session.players.map(p => {
+                     if (String(p.id).trim() === String(playerId).trim()) {
+                         const currentVal = p[field] || 0;
+                         return { ...p, [field]: Math.max(0, currentVal + delta) };
+                     }
+                     return p;
+                 });
+                await updateDoc(doc(db, 'ps_sessions', session.id), { players: updatedPlayers });
+            } catch(err) { showToast("Gagal update match", "error"); }
         };
 
         window.updateTotalSewa = async (sessionId, value) => {
@@ -990,6 +1150,43 @@
                         <span class="text-xs text-slate-300 font-semibold ml-auto whitespace-nowrap">${formatDuration(dur)}</span>
                     </div>`;
                 });
+
+                const totalFinal = (p.trophies || 0) + (p.runnerUps || 0);
+                const wins = p.wins || 0;
+                const losses = p.losses || 0;
+
+                // Kontrol Final (Runner-Up) + Menang/Kalah HANYA muncul saat Mode Login
+                const loginControlsHtml = isLoggedIn ? `
+                    <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between">
+                        <div>
+                            <label class="text-[11px] text-slate-400 uppercase font-bold tracking-wider block">Runner-Up (Final)</label>
+                            <span class="text-[10px] text-orange-400 font-semibold">Total Final: ${totalFinal}x</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="updateRunnerUp('${session.id}', '${p.id}', -1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">-</button>
+                            <span class="font-bold text-slate-300 text-lg text-center" style="min-width:40px;">${generateRunnerUps(p.runnerUps)}</span>
+                            <button onclick="updateRunnerUp('${session.id}', '${p.id}', 1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">+</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between">
+                            <label class="text-[11px] text-emerald-400 uppercase font-bold tracking-wider">Menang</label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="updateMatchStats('${session.id}', '${p.id}', 'wins', -1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">-</button>
+                                <span class="font-bold text-emerald-400 text-base text-center min-w-[22px]">${wins}</span>
+                                <button onclick="updateMatchStats('${session.id}', '${p.id}', 'wins', 1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">+</button>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between">
+                            <label class="text-[11px] text-rose-400 uppercase font-bold tracking-wider">Kalah</label>
+                            <div class="flex items-center gap-2">
+                                <button onclick="updateMatchStats('${session.id}', '${p.id}', 'losses', -1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">-</button>
+                                <span class="font-bold text-rose-400 text-base text-center min-w-[22px]">${losses}</span>
+                                <button onclick="updateMatchStats('${session.id}', '${p.id}', 'losses', 1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">+</button>
+                            </div>
+                        </div>
+                    </div>
+                ` : '';
                 
                 html += `
                 <div class="bg-slate-800/90 rounded-xl p-4 shadow-lg border ${isPlaying ? 'border-orange-500/50 shadow-orange-900/30' : 'border-slate-700 opacity-90'} transition-all mb-3 backdrop-blur-sm">
@@ -1017,17 +1214,7 @@
                                 <button onclick="updateTrophy('${session.id}', '${p.id}', 1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">+</button>
                             </div>
                         </div>
-                        <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between">
-                            <label class="text-[11px] text-slate-400 uppercase font-bold tracking-wider flex items-center gap-1.5">
-                                Runner-Up Sesi
-                                ${!runnerUpUnlocked ? '<i class="fa-solid fa-lock text-[10px] text-orange-400" title="Terkunci (Password: 15)"></i>' : ''}
-                            </label>
-                            <div class="flex items-center gap-3">
-                                <button onclick="updateRunnerUp('${session.id}', '${p.id}', -1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">-</button>
-                                <span class="font-bold text-slate-300 text-lg text-center" style="min-width:40px;">${generateRunnerUps(p.runnerUps)}</span>
-                                <button onclick="updateRunnerUp('${session.id}', '${p.id}', 1)" class="w-7 h-7 rounded-full bg-slate-700 hover:bg-slate-600 transition text-sm">+</button>
-                            </div>
-                        </div>
+                        ${loginControlsHtml}
                     </div>
                 </div>`;
             });
@@ -1075,17 +1262,17 @@
                     let totalBayar = Math.round(totalIndividualMins > 0 ? (p.calcDuration / totalIndividualMins) * totalSewa : 0);
                     totalBillSum += totalBayar;
                     strukHtml += `
-                    <div class="flex justify-between items-center bg-slate-900/50 p-3 rounded-xl border border-slate-700/50 mb-2">
-                        <div class="flex items-center gap-3">
+                    <div class="flex justify-between items-center bg-slate-900/50 p-3 rounded-xl border border-slate-700/50 mb-2 gap-2">
+                        <div class="flex items-center gap-3 min-w-0">
                             <img src="${getPlayerImage(p.name)}" alt="${p.name}" onclick="showPlayerDetail('${p.name}')" class="w-9 h-9 rounded-full object-cover border-2 border-slate-600 shadow-sm shrink-0 cursor-pointer hover:scale-110 transition-transform active:scale-95">
-                            <div>
-                                <div class="font-bold text-sm text-slate-200 flex items-center gap-1">${p.name} ${champNames.includes(p.name) ? '<i class="fa-solid fa-crown text-yellow-500 text-xs"></i>' : ''}</div>
+                            <div class="min-w-0">
+                                <div class="font-bold text-sm text-slate-200 flex items-center gap-1 truncate">${p.name} ${champNames.includes(p.name) ? '<i class="fa-solid fa-crown text-yellow-500 text-xs shrink-0"></i>' : ''}</div>
                                 <div class="text-xs text-slate-400 mt-0.5">${p.timeStr}${formatDuration(p.calcDuration)} main</div>
                             </div>
                         </div>
-                        <div class="text-right">
+                        <div class="text-right shrink-0">
                             <div class="font-bold text-blue-400 text-sm">${formatRupiah(totalBayar)}</div>
-                            <div class="text-[10px] text-slate-500 mt-0.5">${generateReceiptFinalDisplay(p.trophies, p.runnerUps)}</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5">${generateReceiptStatsDisplay(p.trophies, p.runnerUps, p.wins, p.losses)}</div>
                         </div>
                     </div>`;
                 });
@@ -1249,17 +1436,17 @@
                 let totalBayar = Math.round(totalIndividualMins > 0 ? (p.calcDuration / totalIndividualMins) * efektifTotalSewa : 0);
                 totalBillSum += totalBayar;
                 receiptHtml += `
-                <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-700/50 flex justify-between items-center">
-                    <div class="flex items-center gap-3">
+                <div class="bg-slate-900/50 p-3 rounded-xl border border-slate-700/50 flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-3 min-w-0">
                         <img src="${getPlayerImage(p.name)}" alt="${p.name}" onclick="showPlayerDetail('${p.name}')" class="w-9 h-9 rounded-full object-cover border-2 border-slate-600 shadow-sm shrink-0 cursor-pointer hover:scale-110 transition-transform active:scale-95">
-                        <div>
-                            <div class="font-bold flex items-center gap-1">${p.name} ${champNames.includes(p.name) ? '<i class="fa-solid fa-crown text-yellow-500 text-xs"></i>' : ''}</div>
+                        <div class="min-w-0">
+                            <div class="font-bold flex items-center gap-1 truncate">${p.name} ${champNames.includes(p.name) ? '<i class="fa-solid fa-crown text-yellow-500 text-xs shrink-0"></i>' : ''}</div>
                             <div class="text-xs text-slate-400 mt-0.5">${p.timeStr}${formatDuration(p.calcDuration)} main</div>
                         </div>
                     </div>
-                    <div class="font-bold text-blue-400 text-right">
+                    <div class="font-bold text-blue-400 text-right shrink-0">
                         ${formatRupiah(totalBayar)}
-                        <div class="text-[10px] text-slate-500 font-normal mt-0.5 text-right">${generateReceiptFinalDisplay(p.trophies, p.runnerUps)}</div>
+                        <div class="text-[10px] text-slate-500 font-normal mt-0.5 text-right">${generateReceiptStatsDisplay(p.trophies, p.runnerUps, p.wins, p.losses)}</div>
                     </div>
                 </div>`;
             });
