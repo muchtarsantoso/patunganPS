@@ -356,7 +356,7 @@
                         <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] flex items-center justify-center">4</span>
                         Download & Kirim Struk ke WhatsApp
                     </h3>
-                    <p class="text-slate-300">Di pojok kanan atas modal struk atau kartu <strong>Riwayat</strong> tersedia dua tombol kecil: ikon <strong>Download (<i class="fa-solid fa-download"></i>)</strong> untuk menyimpan gambar PNG rapi, dan ikon <strong>WhatsApp (<i class="fa-brands fa-whatsapp"></i>)</strong> untuk langsung membagikan gambar struk ke <strong>GRUP PS &lt;&gt; VISCA BARCA</strong> (mendukung WA Biasa, WA Bisnis, maupun Auto-Kirim via Fonnte/Wablas di menu <strong>Pengaturan Kirim WA</strong>).</p>
+                    <p class="text-slate-300">Di pojok kanan atas modal struk atau kartu <strong>Riwayat</strong> tersedia dua tombol kecil: ikon <strong>Download (<i class="fa-solid fa-download"></i>)</strong> untuk menyimpan gambar PNG rapi, dan ikon <strong>WhatsApp (<i class="fa-brands fa-whatsapp"></i>)</strong> untuk mengirim gambar struk ke <strong>GRUP PS &lt;&gt; VISCA BARCA</strong> (mendukung WA Biasa, WA Bisnis, maupun Auto-Kirim via K-Hub, Fonnte, atau Wablas di menu <strong>Pengaturan Kirim WA</strong>).</p>
                 </div>
 
                 <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3.5">
@@ -409,7 +409,7 @@
         </div>
     </div>
 
-    <!-- MODAL: PENGATURAN KIRIM WA (SHARE LANGSUNG / FONNTE / WABLAS / WEBHOOK) -->
+    <!-- MODAL: PENGATURAN KIRIM WA (SHARE / K-HUB / FONNTE / WABLAS / WEBHOOK) -->
     <div id="modal-wa-settings" onclick="if(event.target === this) closeWaSettingsModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[350] hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-700 p-6 shadow-2xl max-h-[90vh] overflow-y-auto hide-scrollbar">
             <div class="flex items-center justify-between mb-4">
@@ -432,6 +432,7 @@
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Mode Kirim</label>
                     <select id="wa-provider-select" onchange="onWaProviderChange()" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white font-semibold outline-none focus:border-emerald-500">
                         <option value="share">Mode Standar (Share ke WA Biasa / WA Bisnis)</option>
+                        <option value="khub">K-Hub API (k-hub.my.id — Auto Kirim ke Grup)</option>
                         <option value="fonnte">Fonnte API (Kirim Otomatis ke Grup)</option>
                         <option value="wablas">Wablas API (Kirim Otomatis ke Grup)</option>
                         <option value="webhook">Custom Webhook / Google Apps Script</option>
@@ -442,6 +443,22 @@
                 <div id="wa-field-share-info" class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-slate-300 leading-relaxed">
                     <p class="font-bold text-emerald-400 mb-1">Tanpa API / Gratis:</p>
                     <p class="text-slate-400">Saat tombol WA diklik, menu kirim file gambar Android terbuka sehingga Anda bisa memilih <strong>WhatsApp</strong> atau <strong>WhatsApp Business</strong> lalu mengetuk <strong>GRUP PS &lt;&gt; VISCA BARCA</strong>.</p>
+                </div>
+
+                <!-- KHUSUS K-HUB API -->
+                <div id="wa-field-khub" class="hidden space-y-3">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">URL Gateway K-Hub</label>
+                        <input id="wa-khub-url-input" type="url" placeholder="https://k-hub.my.id" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">API Key K-Hub</label>
+                        <input id="wa-khub-key-input" type="text" autocomplete="off" placeholder="wg_..." class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Nomor WA Pengirim (Sender)</label>
+                        <input id="wa-khub-sender-input" type="text" inputmode="numeric" placeholder="6288219763529" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
+                    </div>
                 </div>
 
                 <!-- DOMAIN SERVER (KHUSUS WABLAS) -->
@@ -462,11 +479,11 @@
                     <input id="wa-token-input" type="text" autocomplete="off" placeholder="Masukkan token dari dashboard" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
                 </div>
 
-                <!-- GROUP ID (FONNTE / WABLAS / WEBHOOK) -->
+                <!-- GROUP ID (K-HUB / FONNTE / WABLAS / WEBHOOK) -->
                 <div id="wa-field-groupid" class="hidden">
                     <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">ID Grup WhatsApp (@g.us)</label>
                     <input id="wa-group-id-input" type="text" placeholder="Contoh: 120363xxxxxxxxxx@g.us" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
-                    <p class="text-[10px] text-slate-400 mt-1">Isi dengan ID Grup <strong>GRUP PS &lt;&gt; VISCA BARCA</strong> dari menu Group List di dashboard Gateway.</p>
+                    <p class="text-[10px] text-slate-400 mt-1">Isi dengan ID Grup <strong>GRUP PS &lt;&gt; VISCA BARCA</strong> (berakhiran <code>@g.us</code>).</p>
                 </div>
 
                 <div class="flex gap-2 pt-2">
@@ -614,6 +631,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getFirestore, doc, setDoc, updateDoc, onSnapshot, collection, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyCCNcZD9LkFhDjgli7AxlcyXPdIgU55j50",
@@ -625,6 +643,7 @@
         };
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
+        const storage = getStorage(app);
         
         let allSessions = []; let activeSession = null; let historySessions = []; let clockInterval = null;
         const defaultPlayerNames = ["Jun", "Muchtar", "Ekky", "Ramdan", "Rendy", "Widi"];
@@ -650,12 +669,19 @@
             document.getElementById('modal-panduan').classList.add('hidden');
         };
 
-        // ================= PENGATURAN KIRIM WA (SHARE / FONNTE / WABLAS / WEBHOOK) =========
+        // ================= PENGATURAN KIRIM WA (SHARE / K-HUB / FONNTE / WABLAS / WEBHOOK) =========
         const WA_PROVIDER_KEY = 'dkriuk_ps_wa_provider';
         const WA_TOKEN_KEY = 'dkriuk_ps_wa_token';
         const WA_DOMAIN_KEY = 'dkriuk_ps_wa_domain';
         const WA_WEBHOOK_STORAGE_KEY = 'dkriuk_ps_wa_webhook_url';
         const WA_GROUP_ID_STORAGE_KEY = 'dkriuk_ps_wa_group_id';
+        const WA_KHUB_URL_KEY = 'dkriuk_ps_wa_khub_url';
+        const WA_KHUB_KEY_KEY = 'dkriuk_ps_wa_khub_key';
+        const WA_KHUB_SENDER_KEY = 'dkriuk_ps_wa_khub_sender';
+
+        const DEFAULT_KHUB_URL = 'https://k-hub.my.id';
+        const DEFAULT_KHUB_KEY = 'wg_a4945fefe87489bfd0dd2bd09ee4801a0f210e8134826ab2';
+        const DEFAULT_KHUB_SENDER = '6288219763529';
         const DEFAULT_TARGET_WA_GROUP_NAME = 'GRUP PS <> VISCA BARCA';
 
         function getWaConfig() {
@@ -664,6 +690,9 @@
             const provider = savedProvider || (webhookUrl ? 'webhook' : 'share');
             return {
                 provider,
+                khubUrl: (localStorage.getItem(WA_KHUB_URL_KEY) || DEFAULT_KHUB_URL).trim(),
+                khubKey: (localStorage.getItem(WA_KHUB_KEY_KEY) || DEFAULT_KHUB_KEY).trim(),
+                khubSender: (localStorage.getItem(WA_KHUB_SENDER_KEY) || DEFAULT_KHUB_SENDER).trim(),
                 token: (localStorage.getItem(WA_TOKEN_KEY) || '').trim(),
                 domain: (localStorage.getItem(WA_DOMAIN_KEY) || '').trim(),
                 webhookUrl,
@@ -677,6 +706,7 @@
             const cfg = getWaConfig();
             const labelMap = {
                 share: 'Share',
+                khub: 'K-Hub',
                 fonnte: 'Fonnte',
                 wablas: 'Wablas',
                 webhook: 'Webhook'
@@ -693,6 +723,7 @@
         window.onWaProviderChange = () => {
             const provider = document.getElementById('wa-provider-select').value;
             document.getElementById('wa-field-share-info').classList.toggle('hidden', provider !== 'share');
+            document.getElementById('wa-field-khub').classList.toggle('hidden', provider !== 'khub');
             document.getElementById('wa-field-domain').classList.toggle('hidden', provider !== 'wablas');
             document.getElementById('wa-field-webhook').classList.toggle('hidden', provider !== 'webhook');
             document.getElementById('wa-field-token').classList.toggle('hidden', provider !== 'fonnte' && provider !== 'wablas');
@@ -703,6 +734,9 @@
             document.getElementById('header-dropdown-menu').classList.add('hidden');
             const cfg = getWaConfig();
             document.getElementById('wa-provider-select').value = cfg.provider;
+            document.getElementById('wa-khub-url-input').value = cfg.khubUrl;
+            document.getElementById('wa-khub-key-input').value = cfg.khubKey;
+            document.getElementById('wa-khub-sender-input').value = cfg.khubSender;
             document.getElementById('wa-token-input').value = cfg.token;
             document.getElementById('wa-domain-input').value = cfg.domain;
             document.getElementById('wa-webhook-url-input').value = cfg.webhookUrl;
@@ -717,11 +751,17 @@
 
         window.saveWaSettings = () => {
             const provider = document.getElementById('wa-provider-select').value;
+            const khubUrl = document.getElementById('wa-khub-url-input').value.trim();
+            const khubKey = document.getElementById('wa-khub-key-input').value.trim();
+            const khubSender = document.getElementById('wa-khub-sender-input').value.trim();
             const token = document.getElementById('wa-token-input').value.trim();
             const domain = document.getElementById('wa-domain-input').value.trim();
             const webhookUrl = document.getElementById('wa-webhook-url-input').value.trim();
             const groupId = document.getElementById('wa-group-id-input').value.trim();
 
+            if (provider === 'khub' && (!khubUrl || !khubKey || !khubSender || !groupId)) {
+                return showToast("Lengkapi URL, API Key, Nomor Pengirim, dan ID Grup (@g.us)!", "error");
+            }
             if ((provider === 'fonnte' || provider === 'wablas') && (!token || !groupId)) {
                 return showToast("Isi API Token dan ID Grup (@g.us) terlebih dahulu!", "error");
             }
@@ -733,6 +773,9 @@
             }
 
             localStorage.setItem(WA_PROVIDER_KEY, provider);
+            if (khubUrl) localStorage.setItem(WA_KHUB_URL_KEY, khubUrl);
+            if (khubKey) localStorage.setItem(WA_KHUB_KEY_KEY, khubKey);
+            if (khubSender) localStorage.setItem(WA_KHUB_SENDER_KEY, khubSender);
             if (token) localStorage.setItem(WA_TOKEN_KEY, token); else localStorage.removeItem(WA_TOKEN_KEY);
             if (domain) localStorage.setItem(WA_DOMAIN_KEY, domain); else localStorage.removeItem(WA_DOMAIN_KEY);
             if (webhookUrl) localStorage.setItem(WA_WEBHOOK_STORAGE_KEY, webhookUrl); else localStorage.removeItem(WA_WEBHOOK_STORAGE_KEY);
@@ -745,11 +788,17 @@
 
         window.resetWaSettings = () => {
             localStorage.removeItem(WA_PROVIDER_KEY);
+            localStorage.removeItem(WA_KHUB_URL_KEY);
+            localStorage.removeItem(WA_KHUB_KEY_KEY);
+            localStorage.removeItem(WA_KHUB_SENDER_KEY);
             localStorage.removeItem(WA_TOKEN_KEY);
             localStorage.removeItem(WA_DOMAIN_KEY);
             localStorage.removeItem(WA_WEBHOOK_STORAGE_KEY);
             localStorage.removeItem(WA_GROUP_ID_STORAGE_KEY);
             document.getElementById('wa-provider-select').value = 'share';
+            document.getElementById('wa-khub-url-input').value = DEFAULT_KHUB_URL;
+            document.getElementById('wa-khub-key-input').value = DEFAULT_KHUB_KEY;
+            document.getElementById('wa-khub-sender-input').value = DEFAULT_KHUB_SENDER;
             document.getElementById('wa-token-input').value = '';
             document.getElementById('wa-domain-input').value = '';
             document.getElementById('wa-webhook-url-input').value = '';
@@ -1013,7 +1062,6 @@
         const generateRunnerUps = (count) => { return (!count || count <= 0) ? '0' : `${count} <span class="text-xs ml-1">${'🥈'.repeat(count)}</span>`; };
 
         // Trofi saja di atas + badge terpisah: FINAL 5X | ✅5 | ❌5 | 📊50%
-        // Jika Runner-Up (Final), Menang, dan Kalah masih 0 semua -> tampilkan trofi saja seperti biasanya
         const generateReceiptStatsDisplay = (trophies = 0, runnerUps = 0, wins = 0, losses = 0) => {
             const t = trophies || 0;
             const r = runnerUps || 0;
@@ -1085,7 +1133,6 @@
                 return { maxTrophy: 0, champNames: [], isManual: false };
             }
 
-            // Jika Juara Harian diatur manual oleh akun yang login
             if (Array.isArray(session.manualChampions)) {
                 const manualSet = new Set(session.manualChampions.map(n => String(n).trim().toLowerCase()));
                 const champs = session.players
@@ -1110,7 +1157,6 @@
             return { maxTrophy, champNames: champs, isManual: false };
         }
 
-        // Jika ada tepat 1 juara harian -> pakai foto profil juara tsb; jika belum ada juara atau juara >= 2 -> pakai bg2.jpg
         function getSessionBackgroundUrl(session) {
             if (!session || !Array.isArray(session.players)) return './bg2.jpg';
             const { champNames } = getSessionChampions(session);
@@ -1131,6 +1177,49 @@
             let timeStr = "";
             if (earliest !== Infinity && latest !== 0) timeStr = `${formatTimeInput(earliest)} - ${formatTimeInput(latest)} • `;
             return { timeStr, dur };
+        }
+
+        // ================= UPLOAD GAMBAR SEMENTARA UNTUK GATEWAY URL (K-HUB) ====================
+        async function uploadReceiptImageForGateway(blob, fileName) {
+            if (!blob) throw new Error("File gambar struk tidak tersedia.");
+
+            // 1. Coba Firebase Storage terlebih dahulu
+            try {
+                const fileRef = storageRef(storage, `receipts/${Date.now()}_${fileName}`);
+                await uploadBytes(fileRef, blob, { contentType: 'image/png' });
+                const fbUrl = await getDownloadURL(fileRef);
+                if (fbUrl) return fbUrl;
+            } catch (_) {}
+
+            // 2. Fallback ke tmpfiles.org (direct download URL HTTPS)
+            try {
+                const fd = new FormData();
+                fd.append('file', blob, fileName);
+                const res = await fetch('https://tmpfiles.org/api/v1/upload', {
+                    method: 'POST',
+                    body: fd
+                });
+                const json = await res.json();
+                if (json && json.status === 'success' && json.data && json.data.url) {
+                    return json.data.url.replace(/^http:\/\//i, 'https://').replace('tmpfiles.org/', 'tmpfiles.org/dl/');
+                }
+            } catch (_) {}
+
+            // 3. Fallback ke uguu.se
+            try {
+                const fd2 = new FormData();
+                fd2.append('files[]', blob, fileName);
+                const res2 = await fetch('https://uguu.se/upload', {
+                    method: 'POST',
+                    body: fd2
+                });
+                const json2 = await res2.json();
+                if (json2 && json2.success && Array.isArray(json2.files) && json2.files[0]?.url) {
+                    return json2.files[0].url;
+                }
+            } catch (_) {}
+
+            throw new Error("Gagal mengunggah gambar sementara untuk K-Hub. Periksa koneksi internet.");
         }
 
         // ================= RENDER GAMBAR STRUK RAPI (DOWNLOAD & WA) ====================
@@ -1187,7 +1276,6 @@
         async function resolveCanvasSafeImage(url, fallbackName = '', isBg = false, timeoutMs = 900) {
             if (!url) return isBg ? '' : makeSafeAvatarDataUrl(fallbackName);
             if (url.startsWith('data:')) return url;
-            // Pemain tanpa foto Google Drive langsung pakai avatar lokal instan (0ms, tanpa tunggu jaringan)
             if (!isBg && url.includes('ui-avatars.com')) {
                 return makeSafeAvatarDataUrl(fallbackName);
             }
@@ -1218,7 +1306,6 @@
             }
         }
 
-        // Pre-cache seluruh foto profil pemain & latar struk di latar belakang agar render selalu instan
         function preloadAllReceiptImages() {
             const urlsToCache = new Set(['./bg2.jpg']);
             defaultPlayerNames.forEach(name => urlsToCache.add(getPlayerImage(name, false)));
@@ -1420,6 +1507,45 @@
                 const asset = preRenderedAsset || await renderReceiptAsset(session, isFinalizing, isHistoryMode);
                 const { blob, dataUrl, fileName, pngFile } = asset;
 
+                // JALUR 0: K-HUB API (k-hub.my.id/send-media, HANYA GAMBAR TANPA CAPTION)
+                if (cfg.provider === 'khub') {
+                    if (!cfg.khubUrl || !cfg.khubKey || !cfg.khubSender || !cfg.groupId) {
+                        throw new Error("URL, API Key, Sender, atau ID Grup K-Hub belum diisi.");
+                    }
+                    const baseUrl = cfg.khubUrl.replace(/\/+$/, '');
+                    const imageUrl = await uploadReceiptImageForGateway(blob, fileName);
+
+                    try {
+                        const res = await fetch(`${baseUrl}/send-media`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                api_key: cfg.khubKey,
+                                sender: cfg.khubSender,
+                                number: cfg.groupId,
+                                media_type: 'image',
+                                url: imageUrl,
+                                caption: ''
+                            })
+                        });
+                        const result = await res.json().catch(() => ({}));
+                        if (!res.ok || result.status === false) {
+                            throw new Error(result.message || result.error || `K-Hub error (${res.status})`);
+                        }
+                    } catch (postErr) {
+                        // Jika browser memblokir CORS pada POST, fallback ke GET endpoint resmi K-Hub
+                        if (postErr instanceof TypeError || /fetch|cors|network/i.test(String(postErr?.message || ''))) {
+                            const getEndpoint = `${baseUrl}/send-media?api_key=${encodeURIComponent(cfg.khubKey)}&sender=${encodeURIComponent(cfg.khubSender)}&number=${encodeURIComponent(cfg.groupId)}&media_type=image&url=${encodeURIComponent(imageUrl)}&caption=`;
+                            await fetch(getEndpoint, { mode: 'no-cors' });
+                        } else {
+                            throw postErr;
+                        }
+                    }
+
+                    showToast(`Gambar struk terkirim ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
+                    return;
+                }
+
                 // JALUR 1: FONNTE API (HANYA GAMBAR, TANPA TEKS)
                 if (cfg.provider === 'fonnte') {
                     if (!cfg.token || !cfg.groupId) throw new Error("Token atau ID Grup Fonnte belum diisi.");
@@ -1535,7 +1661,6 @@
                 btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i>';
             }
             try {
-                // Gunakan hasil pre-render jika sudah siap (0ms -> langsung buka menu WA!)
                 const readyAsset = window.__preRenderedModalReceipt || (window.__preRenderModalPromise ? await window.__preRenderModalPromise : null);
                 await shareReceiptToWhatsApp(session, currentReceiptModalIsFinalizing, false, readyAsset);
             } finally {
@@ -2077,7 +2202,6 @@
                 const wins = p.wins || 0;
                 const losses = p.losses || 0;
 
-                // Kontrol Edit Juara Harian HANYA muncul saat Mode Login
                 const championControlHtml = isLoggedIn ? `
                     <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between gap-2">
                         <div>
@@ -2097,7 +2221,6 @@
                     </div>
                 ` : '';
 
-                // Kontrol Final (Runner-Up) + Menang/Kalah HANYA muncul saat Mode Login & sesi >= 14 Des 2026
                 const loginControlsHtml = (isLoggedIn && showDetailedStats) ? `
                     <div class="bg-slate-900/60 p-2 rounded-lg flex items-center justify-between">
                         <div>
@@ -2392,7 +2515,6 @@
             currentReceiptModalSessionId = session.id;
             currentReceiptModalIsFinalizing = Boolean(isFinalizing);
 
-            // Langsung pre-render gambar PNG di latar belakang begitu struk dibuka agar klik WA = 0ms
             window.__preRenderedModalReceipt = null;
             window.__preRenderModalPromise = renderReceiptAsset(session, currentReceiptModalIsFinalizing, false)
                 .then((asset) => {
