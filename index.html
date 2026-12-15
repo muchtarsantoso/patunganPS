@@ -348,7 +348,7 @@
                         <span class="w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 text-[11px] flex items-center justify-center">3</span>
                         Hitung Patungan & Simpan Sesi
                     </h3>
-                    <p class="text-slate-300">Gunakan <strong>Review Sementara</strong> untuk mengecek estimasi tagihan sementara (tarif dasar Rp 8.000/jam). Saat selesai main, klik <strong>Selesaikan Sesi</strong>, masukkan <strong>Total Biaya Sewa Keseluruhan (Rp)</strong>, lalu tekan <strong>Hitung & Simpan Sesi</strong> $\rightarrow$ <strong>SELESAI (Simpan)</strong> agar masuk ke <strong>Riwayat</strong> & <strong>Klasemen</strong>.</p>
+                    <p class="text-slate-300">Gunakan <strong>Review Sementara</strong> untuk mengecek estimasi tagihan sementara (tarif dasar Rp 8.000/jam). Saat selesai main, klik <strong>Selesaikan Sesi</strong>, masukkan <strong>Total Biaya Sewa Keseluruhan (Rp)</strong>, lalu tekan <strong>Hitung & Simpan Sesi</strong> &rarr; <strong>SELESAI (Simpan)</strong> agar masuk ke <strong>Riwayat</strong> & <strong>Klasemen</strong>.</p>
                 </div>
 
                 <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3.5">
@@ -1133,6 +1133,9 @@
         }
 
         // ================= RENDER GAMBAR STRUK RAPI (DOWNLOAD & WA) ====================
+        const imageDataUrlCache = {};
+        window.__pendingWaSharePayload = null;
+
         function makeSafeAvatarDataUrl(name) {
             const canvas = document.createElement('canvas');
             canvas.width = 120;
@@ -1149,11 +1152,17 @@
             return canvas.toDataURL('image/png');
         }
 
-        function loadImageAsDataUrl(url) {
+        function loadImageAsDataUrl(url, timeoutMs = 2500) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
+                const timer = setTimeout(() => {
+                    img.src = '';
+                    reject(new Error('Image load timeout'));
+                }, timeoutMs);
+
                 img.onload = () => {
+                    clearTimeout(timer);
                     try {
                         const c = document.createElement('canvas');
                         c.width = img.naturalWidth || img.width || 300;
@@ -1165,7 +1174,10 @@
                         reject(e);
                     }
                 };
-                img.onerror = () => reject(new Error('Image load failed'));
+                img.onerror = () => {
+                    clearTimeout(timer);
+                    reject(new Error('Image load failed'));
+                };
                 img.src = url;
             });
         }
@@ -1173,24 +1185,31 @@
         async function resolveCanvasSafeImage(url, fallbackName = '', isBg = false) {
             if (!url) return isBg ? '' : makeSafeAvatarDataUrl(fallbackName);
             if (url.startsWith('data:')) return url;
+            if (imageDataUrlCache[url]) return imageDataUrlCache[url];
+
+            let candidateUrl = url;
+            const match = url.match(/drive\.google\.com\/thumbnail\?id=([^&]+)/);
+            if (match && match[1]) {
+                candidateUrl = `https://lh3.googleusercontent.com/d/${match[1]}=w400`;
+            }
 
             try {
-                return await loadImageAsDataUrl(url);
+                const dataUrl = await loadImageAsDataUrl(candidateUrl, 2500);
+                imageDataUrlCache[url] = dataUrl;
+                return dataUrl;
             } catch (_) {
-                const match = url.match(/drive\.google\.com\/thumbnail\?id=([^&]+)/);
-                if (match && match[1]) {
-                    try {
-                        return await loadImageAsDataUrl(`https://lh3.googleusercontent.com/d/${match[1]}=w600`);
-                    } catch (__) {}
-                }
                 if (isBg) {
                     try {
-                        return await loadImageAsDataUrl('./bg2.jpg');
-                    } catch (___) {
+                        const bgData = await loadImageAsDataUrl('./bg2.jpg', 2000);
+                        imageDataUrlCache[url] = bgData;
+                        return bgData;
+                    } catch (__) {
                         return '';
                     }
                 }
-                return makeSafeAvatarDataUrl(fallbackName);
+                const fallbackAvatar = makeSafeAvatarDataUrl(fallbackName);
+                imageDataUrlCache[url] = fallbackAvatar;
+                return fallbackAvatar;
             }
         }
 
@@ -1297,7 +1316,7 @@
                 const target = wrapper.querySelector('#receipt-capture-target');
                 const canvas = await html2canvas(target, {
                     backgroundColor: '#162033',
-                    scale: 2.5,
+                    scale: 1.6,
                     useCORS: true,
                     allowTaint: false,
                     logging: false
@@ -1321,6 +1340,45 @@
                 if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
             }
         }
+
+        function showInstantWaShareBanner(pngFile, captionText) {
+            window.__pendingWaSharePayload = { file: pngFile, text: captionText };
+            let banner = document.getElementById('wa-instant-share-banner');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'wa-instant-share-banner';
+                banner.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[450] w-[92%] max-w-sm bg-slate-900 border border-emerald-500/60 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3';
+                banner.innerHTML = `
+                    <div class="text-xs text-slate-200">
+                        <div class="font-bold text-emerald-400">Gambar Struk Siap!</div>
+                        <div class="text-[11px] text-slate-400">Ketuk tombol di samping untuk pilih WA.</div>
+                    </div>
+                    <button type="button" onclick="triggerPendingWaShare()" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-1.5">
+                        <i class="fa-brands fa-whatsapp text-sm"></i> Kirim WA
+                    </button>
+                `;
+                document.body.appendChild(banner);
+            }
+            banner.classList.remove('hidden');
+        }
+
+        window.triggerPendingWaShare = async () => {
+            const payload = window.__pendingWaSharePayload;
+            const banner = document.getElementById('wa-instant-share-banner');
+            if (banner) banner.classList.add('hidden');
+            if (!payload || !navigator.share) return;
+            try {
+                await navigator.share({
+                    files: [payload.file],
+                    title: payload.file.name,
+                    text: payload.text
+                });
+            } catch (err) {
+                if (err && err.name !== 'AbortError') {
+                    await navigator.share({ files: [payload.file] });
+                }
+            }
+        };
 
         function triggerBlobDownload(blob, dataUrl, fileName) {
             const link = document.createElement('a');
@@ -1416,7 +1474,7 @@
                 if (cfg.provider === 'webhook' && cfg.webhookUrl) {
                     const res = await fetch(cfg.webhookUrl, {
                         method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                         body: JSON.stringify({
                             targetGroup: DEFAULT_TARGET_WA_GROUP_NAME,
                             groupId: cfg.groupId || null,
@@ -1443,7 +1501,27 @@
                             return;
                         } catch (shareErr) {
                             if (shareErr && shareErr.name === 'AbortError') return;
-                            console.warn("Web Share file gagal, beralih ke fallback:", shareErr);
+
+                            // Jika gestur klik kedaluwarsa (koneksi lambat), tampilkan tombol 1-tap agar menu WA langsung terbuka
+                            if (shareErr && shareErr.name === 'NotAllowedError') {
+                                showInstantWaShareBanner(pngFile, captionText);
+                                return;
+                            }
+
+                            // Coba share file saja tanpa text (beberapa ROM Android menolak kombinasi files + text)
+                            try {
+                                if (navigator.clipboard && navigator.clipboard.writeText) {
+                                    await navigator.clipboard.writeText(captionText).catch(() => {});
+                                }
+                                await navigator.share({ files: [pngFile] });
+                                return;
+                            } catch (retryErr) {
+                                if (retryErr && retryErr.name === 'AbortError') return;
+                                if (retryErr && retryErr.name === 'NotAllowedError') {
+                                    showInstantWaShareBanner(pngFile, captionText);
+                                    return;
+                                }
+                            }
                         }
                     }
                 }
