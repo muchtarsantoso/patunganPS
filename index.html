@@ -1135,6 +1135,8 @@
 
         // ================= RENDER GAMBAR STRUK RAPI (DOWNLOAD & WA) ====================
         const imageDataUrlCache = {};
+        window.__preRenderedModalReceipt = null;
+        window.__preRenderModalPromise = null;
 
         function makeSafeAvatarDataUrl(name) {
             const canvas = document.createElement('canvas');
@@ -1152,7 +1154,7 @@
             return canvas.toDataURL('image/png');
         }
 
-        function loadImageAsDataUrl(url, timeoutMs = 1500) {
+        function loadImageAsDataUrl(url, timeoutMs = 1000) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
@@ -1182,9 +1184,13 @@
             });
         }
 
-        async function resolveCanvasSafeImage(url, fallbackName = '', isBg = false, timeoutMs = 1200) {
+        async function resolveCanvasSafeImage(url, fallbackName = '', isBg = false, timeoutMs = 900) {
             if (!url) return isBg ? '' : makeSafeAvatarDataUrl(fallbackName);
             if (url.startsWith('data:')) return url;
+            // Pemain tanpa foto Google Drive langsung pakai avatar lokal instan (0ms, tanpa tunggu jaringan)
+            if (!isBg && url.includes('ui-avatars.com')) {
+                return makeSafeAvatarDataUrl(fallbackName);
+            }
             if (imageDataUrlCache[url]) return imageDataUrlCache[url];
 
             let candidateUrl = url;
@@ -1212,7 +1218,7 @@
             }
         }
 
-        // Pre-cache seluruh foto profil pemain & latar struk di latar belakang agar klik WA langsung instan (0ms)
+        // Pre-cache seluruh foto profil pemain & latar struk di latar belakang agar render selalu instan
         function preloadAllReceiptImages() {
             const urlsToCache = new Set(['./bg2.jpg']);
             defaultPlayerNames.forEach(name => urlsToCache.add(getPlayerImage(name, false)));
@@ -1225,7 +1231,7 @@
                 });
             });
             urlsToCache.forEach(u => {
-                if (u && !u.startsWith('data:') && !imageDataUrlCache[u]) {
+                if (u && !u.startsWith('data:') && !u.includes('ui-avatars.com') && !imageDataUrlCache[u]) {
                     resolveCanvasSafeImage(u, '', u === './bg2.jpg', 4000).catch(() => {});
                 }
             });
@@ -1242,7 +1248,7 @@
             const showDetailedStats = isStatsEnabledForSession(session);
             const { champNames } = getSessionChampions(session);
             const rawBgUrl = getSessionBackgroundUrl(session);
-            const safeBgUrl = await resolveCanvasSafeImage(rawBgUrl, '', true, 1200);
+            const safeBgUrl = await resolveCanvasSafeImage(rawBgUrl, '', true, 900);
 
             let globalMin = Infinity, globalMax = 0, totalIndividualMins = 0;
             const tempPlayers = await Promise.all(session.players.map(async (p) => {
@@ -1253,7 +1259,7 @@
                     if (end > globalMax) globalMax = end;
                 });
                 totalIndividualMins += timeSummary.dur;
-                const safeAvatar = await resolveCanvasSafeImage(getPlayerImage(p.name, false), p.name, false, 1000);
+                const safeAvatar = await resolveCanvasSafeImage(getPlayerImage(p.name, false), p.name, false, 800);
                 return { ...p, calcDuration: timeSummary.dur, timeStr: timeSummary.timeStr, safeAvatar };
             }));
 
@@ -1299,6 +1305,7 @@
             const totalLabel = (isFinalizing || isHistoryMode) ? "Total Tagihan Final" : "Estimasi Tagihan Sesi";
 
             const wrapper = document.createElement('div');
+            wrapper.id = 'receipt-capture-wrapper';
             wrapper.style.cssText = 'position: fixed; left: -9999px; top: 0; width: 410px; z-index: -1; pointer-events: none; font-family: Inter, sans-serif;';
             wrapper.innerHTML = `
                 <div id="receipt-capture-target" style="position: relative; background-color: #162033; border: 1px solid rgba(51, 65, 85, 0.9); border-radius: 24px; overflow: hidden; color: #f8fafc;">
@@ -1331,10 +1338,17 @@
                 const target = wrapper.querySelector('#receipt-capture-target');
                 const canvas = await html2canvas(target, {
                     backgroundColor: '#162033',
-                    scale: 1.6,
+                    scale: 1.5,
                     useCORS: true,
                     allowTaint: false,
-                    logging: false
+                    logging: false,
+                    ignoreElements: (el) => {
+                        if (!el || !el.closest) return false;
+                        if (el.id === 'receipt-capture-wrapper' || el.id === 'receipt-capture-target') return false;
+                        if (el.closest('#receipt-capture-target')) return false;
+                        if (el.tagName === 'HTML' || el.tagName === 'BODY' || el.tagName === 'HEAD' || el.tagName === 'STYLE' || el.tagName === 'LINK') return false;
+                        return true;
+                    }
                 });
 
                 const safeTitleSlug = String(session.title || 'Sesi')
@@ -1348,7 +1362,11 @@
                     canvas.toBlob((b) => resolve(b), 'image/png');
                 });
 
-                return { canvas, blob, dataUrl, fileName };
+                const pngFile = (blob && typeof File !== 'undefined')
+                    ? new File([blob], fileName, { type: 'image/png' })
+                    : null;
+
+                return { canvas, blob, dataUrl, fileName, pngFile };
             } finally {
                 if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
             }
@@ -1373,13 +1391,13 @@
             }
         }
 
-        async function generateAndDownloadReceiptPng(session, isFinalizing, isHistoryMode = false) {
+        async function generateAndDownloadReceiptPng(session, isFinalizing, isHistoryMode = false, preRenderedAsset = null) {
             if (!session || !Array.isArray(session.players) || session.players.length === 0) {
                 return showToast("Tidak ada data struk untuk didownload", "error");
             }
-            showToast("Menyiapkan gambar struk...", "info");
+            if (!preRenderedAsset) showToast("Menyiapkan gambar struk...", "info");
             try {
-                const { blob, dataUrl, fileName } = await renderReceiptAsset(session, isFinalizing, isHistoryMode);
+                const { blob, dataUrl, fileName } = preRenderedAsset || await renderReceiptAsset(session, isFinalizing, isHistoryMode);
                 triggerBlobDownload(blob, dataUrl, fileName);
                 showToast("Gambar struk berhasil didownload!", "success");
             } catch (err) {
@@ -1388,7 +1406,7 @@
             }
         }
 
-        async function shareReceiptToWhatsApp(session, isFinalizing, isHistoryMode = false) {
+        async function shareReceiptToWhatsApp(session, isFinalizing, isHistoryMode = false, preRenderedAsset = null) {
             if (!session || !Array.isArray(session.players) || session.players.length === 0) {
                 return showToast("Tidak ada data struk untuk dikirim", "error");
             }
@@ -1399,7 +1417,8 @@
             }
 
             try {
-                const { blob, dataUrl, fileName } = await renderReceiptAsset(session, isFinalizing, isHistoryMode);
+                const asset = preRenderedAsset || await renderReceiptAsset(session, isFinalizing, isHistoryMode);
+                const { blob, dataUrl, fileName, pngFile } = asset;
 
                 // JALUR 1: FONNTE API (HANYA GAMBAR, TANPA TEKS)
                 if (cfg.provider === 'fonnte') {
@@ -1463,12 +1482,12 @@
                 }
 
                 // JALUR 4: MODE STANDAR ANDROID -> Langsung buka share sheet WA hanya membawa file gambar (tanpa teks)
-                if (blob && typeof File !== 'undefined' && navigator.share) {
-                    const pngFile = new File([blob], fileName, { type: 'image/png' });
-                    if (!navigator.canShare || navigator.canShare({ files: [pngFile] })) {
+                const shareFile = pngFile || (blob && typeof File !== 'undefined' ? new File([blob], fileName, { type: 'image/png' }) : null);
+                if (shareFile && navigator.share) {
+                    if (!navigator.canShare || navigator.canShare({ files: [shareFile] })) {
                         try {
                             await navigator.share({
-                                files: [pngFile]
+                                files: [shareFile]
                             });
                             return;
                         } catch (shareErr) {
@@ -1496,7 +1515,8 @@
                 btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i>';
             }
             try {
-                await generateAndDownloadReceiptPng(session, currentReceiptModalIsFinalizing, false);
+                const readyAsset = window.__preRenderedModalReceipt || (window.__preRenderModalPromise ? await window.__preRenderModalPromise : null);
+                await generateAndDownloadReceiptPng(session, currentReceiptModalIsFinalizing, false, readyAsset);
             } finally {
                 if (btnEl) {
                     btnEl.disabled = false;
@@ -1515,7 +1535,9 @@
                 btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i>';
             }
             try {
-                await shareReceiptToWhatsApp(session, currentReceiptModalIsFinalizing, false);
+                // Gunakan hasil pre-render jika sudah siap (0ms -> langsung buka menu WA!)
+                const readyAsset = window.__preRenderedModalReceipt || (window.__preRenderModalPromise ? await window.__preRenderModalPromise : null);
+                await shareReceiptToWhatsApp(session, currentReceiptModalIsFinalizing, false, readyAsset);
             } finally {
                 if (btnEl) {
                     btnEl.disabled = false;
@@ -2348,6 +2370,8 @@
             const box = document.getElementById('modal-result-box');
             currentReceiptModalSessionId = null;
             currentReceiptModalIsFinalizing = false;
+            window.__preRenderedModalReceipt = null;
+            window.__preRenderModalPromise = null;
             if (!modal || modal.classList.contains('hidden')) return;
             modal.classList.remove('opacity-100');
             modal.classList.add('opacity-0');
@@ -2367,6 +2391,16 @@
             
             currentReceiptModalSessionId = session.id;
             currentReceiptModalIsFinalizing = Boolean(isFinalizing);
+
+            // Langsung pre-render gambar PNG di latar belakang begitu struk dibuka agar klik WA = 0ms
+            window.__preRenderedModalReceipt = null;
+            window.__preRenderModalPromise = renderReceiptAsset(session, currentReceiptModalIsFinalizing, false)
+                .then((asset) => {
+                    window.__preRenderedModalReceipt = asset;
+                    return asset;
+                })
+                .catch(() => null);
+
             const showDetailedStats = isStatsEnabledForSession(session);
             let { champNames } = getSessionChampions(session);
             const bgUrl = getSessionBackgroundUrl(session);
