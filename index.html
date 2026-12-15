@@ -846,6 +846,7 @@
                     renderMainActiveSession();
                     renderHistoryTab();
                     computeAndRenderLeaderboard();
+                    preloadAllReceiptImages();
                     
                     const currentModalName = document.getElementById('player-detail-name').innerText;
                     if (currentModalName && !document.getElementById('modal-player-detail').classList.contains('hidden')) {
@@ -1134,7 +1135,6 @@
 
         // ================= RENDER GAMBAR STRUK RAPI (DOWNLOAD & WA) ====================
         const imageDataUrlCache = {};
-        window.__pendingWaSharePayload = null;
 
         function makeSafeAvatarDataUrl(name) {
             const canvas = document.createElement('canvas');
@@ -1152,7 +1152,7 @@
             return canvas.toDataURL('image/png');
         }
 
-        function loadImageAsDataUrl(url, timeoutMs = 2500) {
+        function loadImageAsDataUrl(url, timeoutMs = 1500) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
                 img.crossOrigin = 'anonymous';
@@ -1182,7 +1182,7 @@
             });
         }
 
-        async function resolveCanvasSafeImage(url, fallbackName = '', isBg = false) {
+        async function resolveCanvasSafeImage(url, fallbackName = '', isBg = false, timeoutMs = 1200) {
             if (!url) return isBg ? '' : makeSafeAvatarDataUrl(fallbackName);
             if (url.startsWith('data:')) return url;
             if (imageDataUrlCache[url]) return imageDataUrlCache[url];
@@ -1190,27 +1190,45 @@
             let candidateUrl = url;
             const match = url.match(/drive\.google\.com\/thumbnail\?id=([^&]+)/);
             if (match && match[1]) {
-                candidateUrl = `https://lh3.googleusercontent.com/d/${match[1]}=w400`;
+                candidateUrl = `https://lh3.googleusercontent.com/d/${match[1]}=${isBg ? 'w400' : 'w150'}`;
             }
 
             try {
-                const dataUrl = await loadImageAsDataUrl(candidateUrl, 2500);
+                const dataUrl = await loadImageAsDataUrl(candidateUrl, timeoutMs);
                 imageDataUrlCache[url] = dataUrl;
                 return dataUrl;
             } catch (_) {
                 if (isBg) {
+                    if (imageDataUrlCache['./bg2.jpg']) return imageDataUrlCache['./bg2.jpg'];
                     try {
-                        const bgData = await loadImageAsDataUrl('./bg2.jpg', 2000);
-                        imageDataUrlCache[url] = bgData;
+                        const bgData = await loadImageAsDataUrl('./bg2.jpg', timeoutMs);
+                        imageDataUrlCache['./bg2.jpg'] = bgData;
                         return bgData;
                     } catch (__) {
                         return '';
                     }
                 }
-                const fallbackAvatar = makeSafeAvatarDataUrl(fallbackName);
-                imageDataUrlCache[url] = fallbackAvatar;
-                return fallbackAvatar;
+                return makeSafeAvatarDataUrl(fallbackName);
             }
+        }
+
+        // Pre-cache seluruh foto profil pemain & latar struk di latar belakang agar klik WA langsung instan (0ms)
+        function preloadAllReceiptImages() {
+            const urlsToCache = new Set(['./bg2.jpg']);
+            defaultPlayerNames.forEach(name => urlsToCache.add(getPlayerImage(name, false)));
+            const sessions = [...historySessions];
+            if (activeSession) sessions.push(activeSession);
+            sessions.forEach(s => {
+                urlsToCache.add(getSessionBackgroundUrl(s));
+                (s.players || []).forEach(p => {
+                    if (p && p.name) urlsToCache.add(getPlayerImage(p.name, false));
+                });
+            });
+            urlsToCache.forEach(u => {
+                if (u && !u.startsWith('data:') && !imageDataUrlCache[u]) {
+                    resolveCanvasSafeImage(u, '', u === './bg2.jpg', 4000).catch(() => {});
+                }
+            });
         }
 
         async function renderReceiptAsset(session, isFinalizing, isHistoryMode = false) {
@@ -1224,7 +1242,7 @@
             const showDetailedStats = isStatsEnabledForSession(session);
             const { champNames } = getSessionChampions(session);
             const rawBgUrl = getSessionBackgroundUrl(session);
-            const safeBgUrl = await resolveCanvasSafeImage(rawBgUrl, '', true);
+            const safeBgUrl = await resolveCanvasSafeImage(rawBgUrl, '', true, 1200);
 
             let globalMin = Infinity, globalMax = 0, totalIndividualMins = 0;
             const tempPlayers = await Promise.all(session.players.map(async (p) => {
@@ -1235,7 +1253,7 @@
                     if (end > globalMax) globalMax = end;
                 });
                 totalIndividualMins += timeSummary.dur;
-                const safeAvatar = await resolveCanvasSafeImage(getPlayerImage(p.name, false), p.name, false);
+                const safeAvatar = await resolveCanvasSafeImage(getPlayerImage(p.name, false), p.name, false, 1000);
                 return { ...p, calcDuration: timeSummary.dur, timeStr: timeSummary.timeStr, safeAvatar };
             }));
 
@@ -1248,7 +1266,6 @@
 
             let totalBillSum = 0;
             let rowsHtml = '';
-            let captionLines = [];
 
             tempPlayers.forEach((p) => {
                 const totalBayar = Math.round(totalIndividualMins > 0 ? (p.calcDuration / totalIndividualMins) * efektifTotalSewa : 0);
@@ -1257,8 +1274,6 @@
                     ? generateReceiptStatsDisplay(p.trophies, p.runnerUps, p.wins, p.losses)
                     : generateTrophies(p.trophies);
                 const isChamp = champNames.includes(p.name);
-
-                captionLines.push(`• ${p.name}${isChamp ? ' 👑' : ''}: ${formatRupiah(totalBayar)} (${formatDuration(p.calcDuration)}, 🏆${p.trophies || 0})`);
 
                 rowsHtml += `
                 <div style="background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(51, 65, 85, 0.65); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
@@ -1310,7 +1325,7 @@
             `;
 
             document.body.appendChild(wrapper);
-            await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+            await new Promise(r => requestAnimationFrame(r));
 
             try {
                 const target = wrapper.querySelector('#receipt-capture-target');
@@ -1333,52 +1348,11 @@
                     canvas.toBlob((b) => resolve(b), 'image/png');
                 });
 
-                const captionText = `*DKriuk PS Championship — ${headerTitle}*\n${subTitle}\n\n${captionLines.join('\n')}\n\nTotal Waktu: ${formatDuration(overallSessionDuration)}\n*${totalLabel}: ${formatRupiah(totalBillSum)}*`;
-
-                return { canvas, blob, dataUrl, fileName, captionText };
+                return { canvas, blob, dataUrl, fileName };
             } finally {
                 if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
             }
         }
-
-        function showInstantWaShareBanner(pngFile, captionText) {
-            window.__pendingWaSharePayload = { file: pngFile, text: captionText };
-            let banner = document.getElementById('wa-instant-share-banner');
-            if (!banner) {
-                banner = document.createElement('div');
-                banner.id = 'wa-instant-share-banner';
-                banner.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-[450] w-[92%] max-w-sm bg-slate-900 border border-emerald-500/60 rounded-2xl p-3.5 shadow-2xl flex items-center justify-between gap-3';
-                banner.innerHTML = `
-                    <div class="text-xs text-slate-200">
-                        <div class="font-bold text-emerald-400">Gambar Struk Siap!</div>
-                        <div class="text-[11px] text-slate-400">Ketuk tombol di samping untuk pilih WA.</div>
-                    </div>
-                    <button type="button" onclick="triggerPendingWaShare()" class="shrink-0 bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-1.5">
-                        <i class="fa-brands fa-whatsapp text-sm"></i> Kirim WA
-                    </button>
-                `;
-                document.body.appendChild(banner);
-            }
-            banner.classList.remove('hidden');
-        }
-
-        window.triggerPendingWaShare = async () => {
-            const payload = window.__pendingWaSharePayload;
-            const banner = document.getElementById('wa-instant-share-banner');
-            if (banner) banner.classList.add('hidden');
-            if (!payload || !navigator.share) return;
-            try {
-                await navigator.share({
-                    files: [payload.file],
-                    title: payload.file.name,
-                    text: payload.text
-                });
-            } catch (err) {
-                if (err && err.name !== 'AbortError') {
-                    await navigator.share({ files: [payload.file] });
-                }
-            }
-        };
 
         function triggerBlobDownload(blob, dataUrl, fileName) {
             const link = document.createElement('a');
@@ -1420,17 +1394,18 @@
             }
 
             const cfg = getWaConfig();
-            showToast(cfg.provider !== 'share' ? `Mengirim otomatis via ${cfg.provider.toUpperCase()}...` : "Menyiapkan gambar untuk WhatsApp...", "info");
+            if (cfg.provider !== 'share') {
+                showToast(`Mengirim gambar via ${cfg.provider.toUpperCase()}...`, "info");
+            }
 
             try {
-                const { blob, dataUrl, fileName, captionText } = await renderReceiptAsset(session, isFinalizing, isHistoryMode);
+                const { blob, dataUrl, fileName } = await renderReceiptAsset(session, isFinalizing, isHistoryMode);
 
-                // JALUR 1: FONNTE API
+                // JALUR 1: FONNTE API (HANYA GAMBAR, TANPA TEKS)
                 if (cfg.provider === 'fonnte') {
                     if (!cfg.token || !cfg.groupId) throw new Error("Token atau ID Grup Fonnte belum diisi.");
                     const formData = new FormData();
                     formData.append('target', cfg.groupId);
-                    formData.append('message', captionText);
                     if (blob) formData.append('file', blob, fileName);
                     formData.append('filename', fileName);
 
@@ -1443,17 +1418,16 @@
                     if (!res.ok || result.status === false) {
                         throw new Error(result.reason || result.detail || `Fonnte error (${res.status})`);
                     }
-                    showToast(`Struk terkirim otomatis ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
+                    showToast(`Gambar struk terkirim ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
                     return;
                 }
 
-                // JALUR 2: WABLAS API
+                // JALUR 2: WABLAS API (HANYA GAMBAR, TANPA TEKS)
                 if (cfg.provider === 'wablas') {
                     if (!cfg.domain || !cfg.token || !cfg.groupId) throw new Error("Domain, Token, atau ID Grup Wablas belum diisi.");
                     const baseUrl = cfg.domain.replace(/\/+$/, '');
                     const formData = new FormData();
                     formData.append('phone', cfg.groupId);
-                    formData.append('caption', captionText);
                     formData.append('isGroup', 'true');
                     if (blob) formData.append('file', blob, fileName);
 
@@ -1466,11 +1440,11 @@
                     if (!res.ok || result.status === false) {
                         throw new Error(result.message || `Wablas error (${res.status})`);
                     }
-                    showToast(`Struk terkirim otomatis ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
+                    showToast(`Gambar struk terkirim ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
                     return;
                 }
 
-                // JALUR 3: CUSTOM WEBHOOK / GOOGLE APPS SCRIPT
+                // JALUR 3: CUSTOM WEBHOOK / GOOGLE APPS SCRIPT (HANYA GAMBAR, TANPA TEKS)
                 if (cfg.provider === 'webhook' && cfg.webhookUrl) {
                     const res = await fetch(cfg.webhookUrl, {
                         method: 'POST',
@@ -1479,59 +1453,33 @@
                             targetGroup: DEFAULT_TARGET_WA_GROUP_NAME,
                             groupId: cfg.groupId || null,
                             filename: fileName,
-                            caption: captionText,
+                            caption: '',
                             imageBase64: dataUrl
                         })
                     });
                     if (!res.ok) throw new Error(`Webhook merespons status ${res.status}`);
-                    showToast(`Struk terkirim otomatis ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
+                    showToast(`Gambar struk terkirim ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
                     return;
                 }
 
-                // JALUR 4: MODE STANDAR ANDROID -> Share file gambar langsung ke WA Biasa / WA Bisnis
+                // JALUR 4: MODE STANDAR ANDROID -> Langsung buka share sheet WA hanya membawa file gambar (tanpa teks)
                 if (blob && typeof File !== 'undefined' && navigator.share) {
                     const pngFile = new File([blob], fileName, { type: 'image/png' });
                     if (!navigator.canShare || navigator.canShare({ files: [pngFile] })) {
                         try {
                             await navigator.share({
-                                files: [pngFile],
-                                title: fileName,
-                                text: captionText
+                                files: [pngFile]
                             });
                             return;
                         } catch (shareErr) {
                             if (shareErr && shareErr.name === 'AbortError') return;
-
-                            // Jika gestur klik kedaluwarsa (koneksi lambat), tampilkan tombol 1-tap agar menu WA langsung terbuka
-                            if (shareErr && shareErr.name === 'NotAllowedError') {
-                                showInstantWaShareBanner(pngFile, captionText);
-                                return;
-                            }
-
-                            // Coba share file saja tanpa text (beberapa ROM Android menolak kombinasi files + text)
-                            try {
-                                if (navigator.clipboard && navigator.clipboard.writeText) {
-                                    await navigator.clipboard.writeText(captionText).catch(() => {});
-                                }
-                                await navigator.share({ files: [pngFile] });
-                                return;
-                            } catch (retryErr) {
-                                if (retryErr && retryErr.name === 'AbortError') return;
-                                if (retryErr && retryErr.name === 'NotAllowedError') {
-                                    showInstantWaShareBanner(pngFile, captionText);
-                                    return;
-                                }
-                            }
                         }
                     }
                 }
 
-                // FALLBACK (Desktop / browser tanpa Web Share file): Download PNG + salin teks
+                // FALLBACK (Desktop / browser tanpa Web Share file): Download PNG saja
                 triggerBlobDownload(blob, dataUrl, fileName);
-                if (navigator.clipboard && navigator.clipboard.writeText) {
-                    try { await navigator.clipboard.writeText(captionText); } catch (_) {}
-                }
-                showToast(`Gambar didownload & teks disalin. Tinggal tempel di ${DEFAULT_TARGET_WA_GROUP_NAME}.`, "info");
+                showToast("Gambar struk didownload, siap dikirim ke WhatsApp.", "info");
             } catch (err) {
                 console.error("Gagal kirim struk ke WA:", err);
                 showToast(err?.message || "Gagal mengirim struk ke WhatsApp.", "error");
@@ -1700,6 +1648,7 @@
                 renderMainActiveSession();
                 renderHistoryTab();
                 computeAndRenderLeaderboard();
+                preloadAllReceiptImages();
             },
             (error) => {
                 console.error("Gagal membaca koleksi sesi:", error);
