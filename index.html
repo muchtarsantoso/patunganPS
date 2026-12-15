@@ -116,37 +116,69 @@
     <input type="file" id="hidden-photo-input" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
 
     <header class="sticky top-0 z-50 bg-slate-900/90 backdrop-blur-md border-b border-slate-800">
-        <div class="max-w-md mx-auto px-4 py-4 flex justify-between items-center relative">
-            <div class="w-9"></div>
-            <h1 class="text-xl sm:text-2xl font-bold gaming-text flex items-center gap-2 text-center">
-                <i class="fa-solid fa-gamepad"></i> DKriuk PS Championship
+        <div class="max-w-md mx-auto px-4 py-3.5 flex justify-between items-center gap-2 relative">
+            <!-- LOGO POJOK KIRI ATAS (DARI GITHUB: ./logo.jpg) -->
+            <div class="w-9 h-9 shrink-0 flex items-center justify-center">
+                <img src="./logo.jpg" alt="Logo DKriuk PS" class="w-9 h-9 rounded-xl object-cover border border-slate-700/80 shadow-md" onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');">
+                <div class="hidden w-9 h-9 rounded-xl bg-slate-800/90 border border-slate-700/70 flex items-center justify-center text-orange-400">
+                    <i class="fa-solid fa-gamepad text-sm"></i>
+                </div>
+            </div>
+
+            <h1 class="text-lg sm:text-2xl font-bold gaming-text flex items-center justify-center gap-1.5 text-center leading-tight">
+                <i class="fa-solid fa-gamepad text-orange-400 shrink-0"></i>
+                <span>DKriuk PS Championship</span>
             </h1>
+
             <!-- TOMBOL GARIS TIGA POJOK KANAN ATAS -->
-            <div class="relative">
+            <div class="relative shrink-0">
                 <button id="btn-header-menu" onclick="toggleHeaderMenu(event)" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-200 transition-colors relative" title="Menu">
                     <i class="fa-solid fa-bars text-base"></i>
                     <span id="login-status-dot" class="hidden absolute -top-1 -right-1 w-3 h-3 rounded-full bg-green-500 border-2 border-slate-900"></span>
                 </button>
 
                 <!-- DROPDOWN MENU GARIS TIGA -->
-                <div id="header-dropdown-menu" class="hidden absolute right-0 mt-2 w-56 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-2 z-[60]">
+                <div id="header-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl p-2 z-[60]">
                     <div id="menu-logged-out-section">
-                        <div class="px-3 py-2 text-[11px] text-slate-400 border-b border-slate-700/70 mb-1.5">
+                        <div class="px-3 py-1.5 text-[11px] text-slate-400 border-b border-slate-700/70 mb-1">
                             Status: <span class="text-slate-200 font-bold">Mode Biasa</span>
                         </div>
-                        <button onclick="openLoginModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-orange-400 hover:bg-slate-700/80 transition-colors">
-                            <i class="fa-solid fa-right-to-bracket w-4 text-center"></i> Login
+                        <button onclick="openLoginModal()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-orange-400 hover:bg-slate-700/80 transition-colors">
+                            <i class="fa-solid fa-right-to-bracket w-4 text-center"></i> Login Admin
                         </button>
                     </div>
                     <div id="menu-logged-in-section" class="hidden">
-                        <div class="px-3 py-2 text-[11px] text-slate-400 border-b border-slate-700/70 mb-1.5">
+                        <div class="px-3 py-1.5 text-[11px] text-slate-400 border-b border-slate-700/70 mb-1">
                             <div class="flex items-center gap-1.5 text-green-400 font-bold">
                                 <span class="w-2 h-2 rounded-full bg-green-500"></span> Mode Login Aktif
                             </div>
                             <div class="text-slate-300 font-semibold mt-0.5">ID: 08811168230</div>
                         </div>
-                        <button onclick="logoutMode()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-bold text-red-400 hover:bg-red-500/15 transition-colors">
+                        <button onclick="logoutMode()" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-red-400 hover:bg-red-500/15 transition-colors">
                             <i class="fa-solid fa-right-from-bracket w-4 text-center"></i> Logout
+                        </button>
+                    </div>
+
+                    <!-- MENU NAVIGASI & LAYANAN -->
+                    <div class="border-t border-slate-700/70 mt-1.5 pt-1.5 space-y-1">
+                        <button onclick="openGuideModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-sky-400 hover:bg-slate-700/80 transition-colors">
+                            <i class="fa-solid fa-book-open w-4 text-center text-sm"></i> PANDUAN PENGGUNAAN
+                        </button>
+                        <a href="https://sites.google.com/view/score808link-5" target="_blank" rel="noopener noreferrer" onclick="document.getElementById('header-dropdown-menu').classList.add('hidden')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-amber-400 hover:bg-slate-700/80 transition-colors">
+                            <span class="flex items-center gap-2.5"><i class="fa-solid fa-futbol w-4 text-center text-sm"></i> JADWAL BOLA</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
+                        </a>
+                        <a href="https://deka-web.online" target="_blank" rel="noopener noreferrer" onclick="document.getElementById('header-dropdown-menu').classList.add('hidden')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-orange-400 hover:bg-slate-700/80 transition-colors">
+                            <span class="flex items-center gap-2.5"><i class="fa-solid fa-bolt w-4 text-center text-sm"></i> BELI KUOTA</span>
+                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px] text-slate-400"></i>
+                        </a>
+                    </div>
+
+                    <!-- PENGATURAN KIRIM WHATSAPP -->
+                    <div class="border-t border-slate-700/70 mt-1.5 pt-1.5">
+                        <button onclick="openWaSettingsModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-emerald-400 hover:bg-slate-700/80 transition-colors">
+                            <span class="flex items-center gap-2.5"><i class="fa-brands fa-whatsapp w-4 text-center text-sm"></i> Pengaturan Kirim WA</span>
+                            <span id="wa-mode-badge" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">Share</span>
                         </button>
                     </div>
                 </div>
@@ -276,6 +308,72 @@
         </div>
     </main>
 
+    <!-- MODAL: PANDUAN PENGGUNAAN -->
+    <div id="modal-panduan" onclick="if(event.target === this) closeGuideModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[350] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/95">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-sky-500/15 text-sky-400 flex items-center justify-center">
+                        <i class="fa-solid fa-book-open"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">Panduan Penggunaan</h2>
+                        <p class="text-[11px] text-slate-400">DKriuk PS Championship</p>
+                    </div>
+                </div>
+                <button onclick="closeGuideModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300 leading-relaxed hide-scrollbar">
+                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3.5">
+                    <h3 class="font-bold text-orange-400 text-sm mb-1.5 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-[11px] flex items-center justify-center">1</span>
+                        Mulai Sesi & Catat Waktu Main
+                    </h3>
+                    <p class="text-slate-300">Tekan <strong>Mulai Sesi Baru</strong> di tab <strong>Sesi Aktif</strong>, lalu klik <strong>Tambah Pemain Baru</strong>. Pilih pemain yang main dan atur jam mulai. Jika ada pemain pulang duluan, tekan tombol <strong>Selesai</strong> pada kartu pemain tersebut (bisa dilanjutkan lagi dengan <strong>Mulai Lagi</strong>).</p>
+                </div>
+
+                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3.5">
+                    <h3 class="font-bold text-yellow-400 text-sm mb-1.5 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-yellow-500/20 text-yellow-400 text-[11px] flex items-center justify-center">2</span>
+                        Catat Trofi & Juara Harian
+                    </h3>
+                    <p class="text-slate-300">Gunakan tombol <strong>+ / -</strong> pada <strong>Total Trofi Sesi</strong> setiap kali pemain meraih juara turnamen. <strong>Juara Harian (👑)</strong> otomatis diberikan kepada peraih trofi terbanyak dengan durasi main tersingkat (Admin yang login juga bisa mengatur Juara Harian secara manual).</p>
+                </div>
+
+                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3.5">
+                    <h3 class="font-bold text-blue-400 text-sm mb-1.5 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-blue-500/20 text-blue-400 text-[11px] flex items-center justify-center">3</span>
+                        Hitung Patungan & Simpan Sesi
+                    </h3>
+                    <p class="text-slate-300">Gunakan <strong>Review Sementara</strong> untuk mengecek estimasi tagihan sementara (tarif dasar Rp 8.000/jam). Saat selesai main, klik <strong>Selesaikan Sesi</strong>, masukkan <strong>Total Biaya Sewa Keseluruhan (Rp)</strong>, lalu tekan <strong>Hitung & Simpan Sesi</strong> $\rightarrow$ <strong>SELESAI (Simpan)</strong> agar masuk ke <strong>Riwayat</strong> & <strong>Klasemen</strong>.</p>
+                </div>
+
+                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3.5">
+                    <h3 class="font-bold text-emerald-400 text-sm mb-1.5 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 text-[11px] flex items-center justify-center">4</span>
+                        Download & Kirim Struk ke WhatsApp
+                    </h3>
+                    <p class="text-slate-300">Di pojok kanan atas modal struk atau kartu <strong>Riwayat</strong> tersedia dua tombol kecil: ikon <strong>Download (<i class="fa-solid fa-download"></i>)</strong> untuk menyimpan gambar PNG rapi, dan ikon <strong>WhatsApp (<i class="fa-brands fa-whatsapp"></i>)</strong> untuk langsung membagikan gambar struk ke <strong>GRUP PS &lt;&gt; VISCA BARCA</strong> (mendukung WA Biasa, WA Bisnis, maupun Auto-Kirim via Fonnte/Wablas di menu <strong>Pengaturan Kirim WA</strong>).</p>
+                </div>
+
+                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3.5">
+                    <h3 class="font-bold text-purple-400 text-sm mb-1.5 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-purple-500/20 text-purple-400 text-[11px] flex items-center justify-center">5</span>
+                        Kartu Profil & Ganti Foto Pemain
+                    </h3>
+                    <p class="text-slate-300">Ketuk foto profil pemain di mana saja (Sesi Aktif, Struk, Riwayat, atau Klasemen) untuk melihat statistik lengkap pemain tersebut sekaligus mengganti foto profilnya langsung dari galeri HP.</p>
+                </div>
+            </div>
+
+            <div class="p-4 border-t border-slate-800 bg-slate-900/95">
+                <button onclick="closeGuideModal()" class="w-full py-2.5 rounded-xl gaming-gradient font-bold text-white text-sm shadow-lg">Mengerti</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: LOGIN -->
     <div id="modal-login" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[350] hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-700 p-6 shadow-2xl">
@@ -311,6 +409,74 @@
         </div>
     </div>
 
+    <!-- MODAL: PENGATURAN KIRIM WA (SHARE LANGSUNG / FONNTE / WABLAS / WEBHOOK) -->
+    <div id="modal-wa-settings" onclick="if(event.target === this) closeWaSettingsModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[350] hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-700 p-6 shadow-2xl max-h-[90vh] overflow-y-auto hide-scrollbar">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-brands fa-whatsapp text-xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-white">Pengaturan Kirim WA</h2>
+                        <p class="text-[11px] text-slate-400">Target: GRUP PS &lt;&gt; VISCA BARCA</p>
+                    </div>
+                </div>
+                <button onclick="closeWaSettingsModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Pilih Mode Kirim</label>
+                    <select id="wa-provider-select" onchange="onWaProviderChange()" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white font-semibold outline-none focus:border-emerald-500">
+                        <option value="share">Mode Standar (Share ke WA Biasa / WA Bisnis)</option>
+                        <option value="fonnte">Fonnte API (Kirim Otomatis ke Grup)</option>
+                        <option value="wablas">Wablas API (Kirim Otomatis ke Grup)</option>
+                        <option value="webhook">Custom Webhook / Google Apps Script</option>
+                    </select>
+                </div>
+
+                <!-- INFO MODE SHARE -->
+                <div id="wa-field-share-info" class="bg-slate-800/80 border border-slate-700 rounded-xl p-3 text-slate-300 leading-relaxed">
+                    <p class="font-bold text-emerald-400 mb-1">Tanpa API / Gratis:</p>
+                    <p class="text-slate-400">Saat tombol WA diklik, menu kirim file gambar Android terbuka sehingga Anda bisa memilih <strong>WhatsApp</strong> atau <strong>WhatsApp Business</strong> lalu mengetuk <strong>GRUP PS &lt;&gt; VISCA BARCA</strong>.</p>
+                </div>
+
+                <!-- DOMAIN SERVER (KHUSUS WABLAS) -->
+                <div id="wa-field-domain" class="hidden">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Domain Server Wablas</label>
+                    <input id="wa-domain-input" type="url" placeholder="https://solo.wablas.com" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
+                </div>
+
+                <!-- WEBHOOK URL (KHUSUS CUSTOM WEBHOOK) -->
+                <div id="wa-field-webhook" class="hidden">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">Webhook / GAS URL</label>
+                    <input id="wa-webhook-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
+                </div>
+
+                <!-- API TOKEN (FONNTE / WABLAS) -->
+                <div id="wa-field-token" class="hidden">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">API Token</label>
+                    <input id="wa-token-input" type="text" autocomplete="off" placeholder="Masukkan token dari dashboard" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
+                </div>
+
+                <!-- GROUP ID (FONNTE / WABLAS / WEBHOOK) -->
+                <div id="wa-field-groupid" class="hidden">
+                    <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">ID Grup WhatsApp (@g.us)</label>
+                    <input id="wa-group-id-input" type="text" placeholder="Contoh: 120363xxxxxxxxxx@g.us" class="w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2.5 text-white text-xs outline-none focus:border-emerald-500">
+                    <p class="text-[10px] text-slate-400 mt-1">Isi dengan ID Grup <strong>GRUP PS &lt;&gt; VISCA BARCA</strong> dari menu Group List di dashboard Gateway.</p>
+                </div>
+
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="resetWaSettings()" class="px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 py-2.5 font-bold text-slate-300 transition-colors">Reset</button>
+                    <button type="button" onclick="saveWaSettings()" class="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-500 py-2.5 font-bold text-white shadow-lg shadow-emerald-500/20 transition-colors">Simpan Pengaturan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL: ADD PLAYER -->
     <div id="modal-add-time" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex flex-col justify-center items-center p-4">
         <div class="bg-slate-800 w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border border-slate-700 p-6">
@@ -334,16 +500,21 @@
         </div>
     </div>
 
-    <!-- MODAL: RECEIPT (RATA TENGAH + BACKGROUND JUARA HARIAN / bg2.jpg + DOWNLOAD GAMBAR + ANIMASI HALUS) -->
+    <!-- MODAL: RECEIPT (RATA TENGAH + BACKGROUND JUARA HARIAN / bg2.jpg + KIRIM WA & DOWNLOAD + ANIMASI HALUS) -->
     <div id="modal-result" onclick="if(event.target === this) closeModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[100] hidden flex justify-center items-center p-4 opacity-0 transition-opacity duration-300 ease-out">
         <div id="modal-result-box" class="receipt-modal-card w-full max-w-md rounded-3xl shadow-[0_24px_60px_rgba(0,0,0,0.8)] overflow-hidden border border-slate-700/80 opacity-0 scale-90 translate-y-6">
             <div class="p-6 relative">
-                <!-- TOMBOL DOWNLOAD GAMBAR STRUK KECIL -->
-                <button id="btn-download-modal-receipt" onclick="downloadCurrentModalReceipt(this)" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800/85 hover:bg-orange-600 active:scale-95 border border-slate-600/70 text-slate-200 hover:text-white flex items-center justify-center transition-all shadow-md z-10" title="Download Gambar Struk">
-                    <i class="fa-solid fa-download text-xs"></i>
-                </button>
+                <!-- TOMBOL KIRIM WA & DOWNLOAD GAMBAR STRUK -->
+                <div class="absolute top-4 right-4 flex items-center gap-1.5 z-10">
+                    <button id="btn-wa-modal-receipt" onclick="shareCurrentModalReceiptWa(this)" class="w-8 h-8 rounded-full bg-emerald-600/90 hover:bg-emerald-500 active:scale-95 border border-emerald-400/50 text-white flex items-center justify-center transition-all shadow-md" title="Kirim Gambar ke WhatsApp">
+                        <i class="fa-brands fa-whatsapp text-sm"></i>
+                    </button>
+                    <button id="btn-download-modal-receipt" onclick="downloadCurrentModalReceipt(this)" class="w-8 h-8 rounded-full bg-slate-800/85 hover:bg-orange-600 active:scale-95 border border-slate-600/70 text-slate-200 hover:text-white flex items-center justify-center transition-all shadow-md" title="Download Gambar Struk">
+                        <i class="fa-solid fa-download text-xs"></i>
+                    </button>
+                </div>
 
-                <h2 class="text-2xl font-bold text-center mb-1 drop-shadow px-8" id="modal-receipt-title">Struk Patungan</h2>
+                <h2 class="text-2xl font-bold text-center mb-1 drop-shadow px-16" id="modal-receipt-title">Struk Patungan</h2>
                 <p class="text-center text-slate-300/90 text-sm mb-6 drop-shadow-sm" id="modal-date-info">Sesi Hari Ini</p>
                 <div class="space-y-3 max-h-[50vh] overflow-y-auto hide-scrollbar mb-6" id="receipt-list"></div>
                 <div class="border-t border-slate-700/80 pt-4 mb-6">
@@ -469,6 +640,125 @@
             if (!dateStr) return session.id === 'current_active';
             return dateStr >= STATS_START_DATE;
         };
+
+        // ================= PANDUAN MODAL =================
+        window.openGuideModal = () => {
+            document.getElementById('header-dropdown-menu').classList.add('hidden');
+            document.getElementById('modal-panduan').classList.remove('hidden');
+        };
+        window.closeGuideModal = () => {
+            document.getElementById('modal-panduan').classList.add('hidden');
+        };
+
+        // ================= PENGATURAN KIRIM WA (SHARE / FONNTE / WABLAS / WEBHOOK) =========
+        const WA_PROVIDER_KEY = 'dkriuk_ps_wa_provider';
+        const WA_TOKEN_KEY = 'dkriuk_ps_wa_token';
+        const WA_DOMAIN_KEY = 'dkriuk_ps_wa_domain';
+        const WA_WEBHOOK_STORAGE_KEY = 'dkriuk_ps_wa_webhook_url';
+        const WA_GROUP_ID_STORAGE_KEY = 'dkriuk_ps_wa_group_id';
+        const DEFAULT_TARGET_WA_GROUP_NAME = 'GRUP PS <> VISCA BARCA';
+
+        function getWaConfig() {
+            const savedProvider = localStorage.getItem(WA_PROVIDER_KEY);
+            const webhookUrl = (localStorage.getItem(WA_WEBHOOK_STORAGE_KEY) || '').trim();
+            const provider = savedProvider || (webhookUrl ? 'webhook' : 'share');
+            return {
+                provider,
+                token: (localStorage.getItem(WA_TOKEN_KEY) || '').trim(),
+                domain: (localStorage.getItem(WA_DOMAIN_KEY) || '').trim(),
+                webhookUrl,
+                groupId: (localStorage.getItem(WA_GROUP_ID_STORAGE_KEY) || '').trim()
+            };
+        }
+
+        function syncWaModeBadge() {
+            const badge = document.getElementById('wa-mode-badge');
+            if (!badge) return;
+            const cfg = getWaConfig();
+            const labelMap = {
+                share: 'Share',
+                fonnte: 'Fonnte',
+                wablas: 'Wablas',
+                webhook: 'Webhook'
+            };
+            badge.innerText = labelMap[cfg.provider] || 'Share';
+            if (cfg.provider !== 'share') {
+                badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+            } else {
+                badge.className = 'text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300';
+            }
+        }
+        syncWaModeBadge();
+
+        window.onWaProviderChange = () => {
+            const provider = document.getElementById('wa-provider-select').value;
+            document.getElementById('wa-field-share-info').classList.toggle('hidden', provider !== 'share');
+            document.getElementById('wa-field-domain').classList.toggle('hidden', provider !== 'wablas');
+            document.getElementById('wa-field-webhook').classList.toggle('hidden', provider !== 'webhook');
+            document.getElementById('wa-field-token').classList.toggle('hidden', provider !== 'fonnte' && provider !== 'wablas');
+            document.getElementById('wa-field-groupid').classList.toggle('hidden', provider === 'share');
+        };
+
+        window.openWaSettingsModal = () => {
+            document.getElementById('header-dropdown-menu').classList.add('hidden');
+            const cfg = getWaConfig();
+            document.getElementById('wa-provider-select').value = cfg.provider;
+            document.getElementById('wa-token-input').value = cfg.token;
+            document.getElementById('wa-domain-input').value = cfg.domain;
+            document.getElementById('wa-webhook-url-input').value = cfg.webhookUrl;
+            document.getElementById('wa-group-id-input').value = cfg.groupId;
+            onWaProviderChange();
+            document.getElementById('modal-wa-settings').classList.remove('hidden');
+        };
+
+        window.closeWaSettingsModal = () => {
+            document.getElementById('modal-wa-settings').classList.add('hidden');
+        };
+
+        window.saveWaSettings = () => {
+            const provider = document.getElementById('wa-provider-select').value;
+            const token = document.getElementById('wa-token-input').value.trim();
+            const domain = document.getElementById('wa-domain-input').value.trim();
+            const webhookUrl = document.getElementById('wa-webhook-url-input').value.trim();
+            const groupId = document.getElementById('wa-group-id-input').value.trim();
+
+            if ((provider === 'fonnte' || provider === 'wablas') && (!token || !groupId)) {
+                return showToast("Isi API Token dan ID Grup (@g.us) terlebih dahulu!", "error");
+            }
+            if (provider === 'wablas' && !domain) {
+                return showToast("Isi Domain Server Wablas terlebih dahulu!", "error");
+            }
+            if (provider === 'webhook' && !webhookUrl) {
+                return showToast("Isi Webhook / GAS URL terlebih dahulu!", "error");
+            }
+
+            localStorage.setItem(WA_PROVIDER_KEY, provider);
+            if (token) localStorage.setItem(WA_TOKEN_KEY, token); else localStorage.removeItem(WA_TOKEN_KEY);
+            if (domain) localStorage.setItem(WA_DOMAIN_KEY, domain); else localStorage.removeItem(WA_DOMAIN_KEY);
+            if (webhookUrl) localStorage.setItem(WA_WEBHOOK_STORAGE_KEY, webhookUrl); else localStorage.removeItem(WA_WEBHOOK_STORAGE_KEY);
+            if (groupId) localStorage.setItem(WA_GROUP_ID_STORAGE_KEY, groupId); else localStorage.removeItem(WA_GROUP_ID_STORAGE_KEY);
+
+            syncWaModeBadge();
+            closeWaSettingsModal();
+            showToast(provider === 'share' ? "Mode Share WA standar aktif!" : `Mode Auto-Kirim (${provider.toUpperCase()}) aktif!`, "success");
+        };
+
+        window.resetWaSettings = () => {
+            localStorage.removeItem(WA_PROVIDER_KEY);
+            localStorage.removeItem(WA_TOKEN_KEY);
+            localStorage.removeItem(WA_DOMAIN_KEY);
+            localStorage.removeItem(WA_WEBHOOK_STORAGE_KEY);
+            localStorage.removeItem(WA_GROUP_ID_STORAGE_KEY);
+            document.getElementById('wa-provider-select').value = 'share';
+            document.getElementById('wa-token-input').value = '';
+            document.getElementById('wa-domain-input').value = '';
+            document.getElementById('wa-webhook-url-input').value = '';
+            document.getElementById('wa-group-id-input').value = '';
+            onWaProviderChange();
+            syncWaModeBadge();
+            showToast("Pengaturan WA dikembalikan ke mode Share standar.", "info");
+        };
+        // =========================================================================
 
         // ================= SISTEM LOGIN MODE (PERSISTENT PER HP) =========
         const LOGIN_STORAGE_KEY = 'dkriuk_ps_logged_in';
@@ -842,7 +1132,7 @@
             return { timeStr, dur };
         }
 
-        // ================= DOWNLOAD GAMBAR STRUK RAPI ====================
+        // ================= RENDER GAMBAR STRUK RAPI (DOWNLOAD & WA) ====================
         function makeSafeAvatarDataUrl(name) {
             const canvas = document.createElement('canvas');
             canvas.width = 120;
@@ -887,7 +1177,6 @@
             try {
                 return await loadImageAsDataUrl(url);
             } catch (_) {
-                // Jika Google Drive thumbnail diblokir CORS, coba endpoint lh3.googleusercontent.com
                 const match = url.match(/drive\.google\.com\/thumbnail\?id=([^&]+)/);
                 if (match && match[1]) {
                     try {
@@ -905,15 +1194,13 @@
             }
         }
 
-        async function generateAndDownloadReceiptPng(session, isFinalizing, isHistoryMode = false) {
+        async function renderReceiptAsset(session, isFinalizing, isHistoryMode = false) {
             if (!session || !Array.isArray(session.players) || session.players.length === 0) {
-                return showToast("Tidak ada data struk untuk didownload", "error");
+                throw new Error("Tidak ada data struk");
             }
             if (typeof html2canvas === 'undefined') {
-                return showToast("Library export gambar belum siap, coba muat ulang.", "error");
+                throw new Error("Library export gambar belum siap, coba muat ulang.");
             }
-
-            showToast("Menyiapkan gambar struk...", "info");
 
             const showDetailedStats = isStatsEnabledForSession(session);
             const { champNames } = getSessionChampions(session);
@@ -942,6 +1229,8 @@
 
             let totalBillSum = 0;
             let rowsHtml = '';
+            let captionLines = [];
+
             tempPlayers.forEach((p) => {
                 const totalBayar = Math.round(totalIndividualMins > 0 ? (p.calcDuration / totalIndividualMins) * efektifTotalSewa : 0);
                 totalBillSum += totalBayar;
@@ -949,6 +1238,8 @@
                     ? generateReceiptStatsDisplay(p.trophies, p.runnerUps, p.wins, p.losses)
                     : generateTrophies(p.trophies);
                 const isChamp = champNames.includes(p.name);
+
+                captionLines.push(`• ${p.name}${isChamp ? ' 👑' : ''}: ${formatRupiah(totalBayar)} (${formatDuration(p.calcDuration)}, 🏆${p.trophies || 0})`);
 
                 rowsHtml += `
                 <div style="background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(51, 65, 85, 0.65); border-radius: 14px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.25);">
@@ -1017,35 +1308,155 @@
                     .replace(/^-+|-+$/g, '');
                 const prefix = isHistoryMode ? 'Struk-Riwayat' : (isFinalizing ? 'Struk-Final' : 'Struk-Sementara');
                 const fileName = `${prefix}-${safeTitleSlug || 'DKriuk-PS'}.png`;
+                const dataUrl = canvas.toDataURL('image/png');
 
-                await new Promise((resolve) => {
-                    canvas.toBlob((blob) => {
-                        const link = document.createElement('a');
-                        if (blob) {
-                            const blobUrl = URL.createObjectURL(blob);
-                            link.href = blobUrl;
-                            link.download = fileName;
-                            document.body.appendChild(link);
-                            link.click();
-                            document.body.removeChild(link);
-                            setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-                        } else {
-                            link.href = canvas.toDataURL('image/png');
-                            link.download = fileName;
-                            document.body.appendChild(link);
-                            link.click();
-                            document.body.removeChild(link);
-                        }
-                        resolve();
-                    }, 'image/png');
+                const blob = await new Promise((resolve) => {
+                    canvas.toBlob((b) => resolve(b), 'image/png');
                 });
 
+                const captionText = `*DKriuk PS Championship — ${headerTitle}*\n${subTitle}\n\n${captionLines.join('\n')}\n\nTotal Waktu: ${formatDuration(overallSessionDuration)}\n*${totalLabel}: ${formatRupiah(totalBillSum)}*`;
+
+                return { canvas, blob, dataUrl, fileName, captionText };
+            } finally {
+                if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+            }
+        }
+
+        function triggerBlobDownload(blob, dataUrl, fileName) {
+            const link = document.createElement('a');
+            if (blob) {
+                const blobUrl = URL.createObjectURL(blob);
+                link.href = blobUrl;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+            } else {
+                link.href = dataUrl;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        async function generateAndDownloadReceiptPng(session, isFinalizing, isHistoryMode = false) {
+            if (!session || !Array.isArray(session.players) || session.players.length === 0) {
+                return showToast("Tidak ada data struk untuk didownload", "error");
+            }
+            showToast("Menyiapkan gambar struk...", "info");
+            try {
+                const { blob, dataUrl, fileName } = await renderReceiptAsset(session, isFinalizing, isHistoryMode);
+                triggerBlobDownload(blob, dataUrl, fileName);
                 showToast("Gambar struk berhasil didownload!", "success");
             } catch (err) {
                 console.error("Gagal export struk:", err);
-                showToast("Gagal membuat gambar struk.", "error");
-            } finally {
-                if (wrapper.parentNode) wrapper.parentNode.removeChild(wrapper);
+                showToast(err?.message || "Gagal membuat gambar struk.", "error");
+            }
+        }
+
+        async function shareReceiptToWhatsApp(session, isFinalizing, isHistoryMode = false) {
+            if (!session || !Array.isArray(session.players) || session.players.length === 0) {
+                return showToast("Tidak ada data struk untuk dikirim", "error");
+            }
+
+            const cfg = getWaConfig();
+            showToast(cfg.provider !== 'share' ? `Mengirim otomatis via ${cfg.provider.toUpperCase()}...` : "Menyiapkan gambar untuk WhatsApp...", "info");
+
+            try {
+                const { blob, dataUrl, fileName, captionText } = await renderReceiptAsset(session, isFinalizing, isHistoryMode);
+
+                // JALUR 1: FONNTE API
+                if (cfg.provider === 'fonnte') {
+                    if (!cfg.token || !cfg.groupId) throw new Error("Token atau ID Grup Fonnte belum diisi.");
+                    const formData = new FormData();
+                    formData.append('target', cfg.groupId);
+                    formData.append('message', captionText);
+                    if (blob) formData.append('file', blob, fileName);
+                    formData.append('filename', fileName);
+
+                    const res = await fetch('https://api.fonnte.com/send', {
+                        method: 'POST',
+                        headers: { 'Authorization': cfg.token },
+                        body: formData
+                    });
+                    const result = await res.json().catch(() => ({}));
+                    if (!res.ok || result.status === false) {
+                        throw new Error(result.reason || result.detail || `Fonnte error (${res.status})`);
+                    }
+                    showToast(`Struk terkirim otomatis ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
+                    return;
+                }
+
+                // JALUR 2: WABLAS API
+                if (cfg.provider === 'wablas') {
+                    if (!cfg.domain || !cfg.token || !cfg.groupId) throw new Error("Domain, Token, atau ID Grup Wablas belum diisi.");
+                    const baseUrl = cfg.domain.replace(/\/+$/, '');
+                    const formData = new FormData();
+                    formData.append('phone', cfg.groupId);
+                    formData.append('caption', captionText);
+                    formData.append('isGroup', 'true');
+                    if (blob) formData.append('file', blob, fileName);
+
+                    const res = await fetch(`${baseUrl}/api/send-image-from-local`, {
+                        method: 'POST',
+                        headers: { 'Authorization': cfg.token },
+                        body: formData
+                    });
+                    const result = await res.json().catch(() => ({}));
+                    if (!res.ok || result.status === false) {
+                        throw new Error(result.message || `Wablas error (${res.status})`);
+                    }
+                    showToast(`Struk terkirim otomatis ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
+                    return;
+                }
+
+                // JALUR 3: CUSTOM WEBHOOK / GOOGLE APPS SCRIPT
+                if (cfg.provider === 'webhook' && cfg.webhookUrl) {
+                    const res = await fetch(cfg.webhookUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            targetGroup: DEFAULT_TARGET_WA_GROUP_NAME,
+                            groupId: cfg.groupId || null,
+                            filename: fileName,
+                            caption: captionText,
+                            imageBase64: dataUrl
+                        })
+                    });
+                    if (!res.ok) throw new Error(`Webhook merespons status ${res.status}`);
+                    showToast(`Struk terkirim otomatis ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
+                    return;
+                }
+
+                // JALUR 4: MODE STANDAR ANDROID -> Share file gambar langsung ke WA Biasa / WA Bisnis
+                if (blob && typeof File !== 'undefined' && navigator.share) {
+                    const pngFile = new File([blob], fileName, { type: 'image/png' });
+                    if (!navigator.canShare || navigator.canShare({ files: [pngFile] })) {
+                        try {
+                            await navigator.share({
+                                files: [pngFile],
+                                title: fileName,
+                                text: captionText
+                            });
+                            return;
+                        } catch (shareErr) {
+                            if (shareErr && shareErr.name === 'AbortError') return;
+                            console.warn("Web Share file gagal, beralih ke fallback:", shareErr);
+                        }
+                    }
+                }
+
+                // FALLBACK (Desktop / browser tanpa Web Share file): Download PNG + salin teks
+                triggerBlobDownload(blob, dataUrl, fileName);
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    try { await navigator.clipboard.writeText(captionText); } catch (_) {}
+                }
+                showToast(`Gambar didownload & teks disalin. Tinggal tempel di ${DEFAULT_TARGET_WA_GROUP_NAME}.`, "info");
+            } catch (err) {
+                console.error("Gagal kirim struk ke WA:", err);
+                showToast(err?.message || "Gagal mengirim struk ke WhatsApp.", "error");
             }
         }
 
@@ -1068,6 +1479,25 @@
             }
         };
 
+        window.shareCurrentModalReceiptWa = async (btnEl) => {
+            if (!currentReceiptModalSessionId) return;
+            const session = getSessionById(currentReceiptModalSessionId);
+            if (!session) return;
+            const origHtml = btnEl ? btnEl.innerHTML : '';
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-xs"></i>';
+            }
+            try {
+                await shareReceiptToWhatsApp(session, currentReceiptModalIsFinalizing, false);
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = origHtml;
+                }
+            }
+        };
+
         window.downloadHistoryReceipt = async (sessionId, btnEl) => {
             const session = getSessionById(sessionId);
             if (!session) return showToast("Sesi tidak ditemukan", "error");
@@ -1078,6 +1508,24 @@
             }
             try {
                 await generateAndDownloadReceiptPng(session, true, true);
+            } finally {
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.innerHTML = origHtml;
+                }
+            }
+        };
+
+        window.shareHistoryReceiptWa = async (sessionId, btnEl) => {
+            const session = getSessionById(sessionId);
+            if (!session) return showToast("Sesi tidak ditemukan", "error");
+            const origHtml = btnEl ? btnEl.innerHTML : '';
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-[11px]"></i>';
+            }
+            try {
+                await shareReceiptToWhatsApp(session, true, true);
             } finally {
                 if (btnEl) {
                     btnEl.disabled = false;
@@ -1745,11 +2193,16 @@
                     <div class="hidden riwayat-detail">
                         <div class="hist-struk p-4 border-t border-slate-700/80 bg-slate-900/35">
                             <div class="mb-4">
-                                <div class="relative flex items-center justify-center mb-3">
+                                <div class="relative flex items-center justify-center mb-3 pr-16 sm:pr-0">
                                     <h4 class="text-xs text-slate-300 font-bold uppercase tracking-wider text-center drop-shadow-sm">Struk Sesi & Pembayaran</h4>
-                                    <button onclick="downloadHistoryReceipt('${session.id}', this)" class="absolute right-0 w-7 h-7 rounded-full bg-slate-800/85 hover:bg-orange-600 active:scale-95 border border-slate-600/70 text-slate-200 hover:text-white flex items-center justify-center transition-all shadow-sm" title="Download Gambar Struk">
-                                        <i class="fa-solid fa-download text-[11px]"></i>
-                                    </button>
+                                    <div class="absolute right-0 flex items-center gap-1.5">
+                                        <button onclick="shareHistoryReceiptWa('${session.id}', this)" class="w-7 h-7 rounded-full bg-emerald-600/90 hover:bg-emerald-500 active:scale-95 border border-emerald-400/50 text-white flex items-center justify-center transition-all shadow-sm" title="Kirim Gambar ke WhatsApp">
+                                            <i class="fa-brands fa-whatsapp text-xs"></i>
+                                        </button>
+                                        <button onclick="downloadHistoryReceipt('${session.id}', this)" class="w-7 h-7 rounded-full bg-slate-800/85 hover:bg-orange-600 active:scale-95 border border-slate-600/70 text-slate-200 hover:text-white flex items-center justify-center transition-all shadow-sm" title="Download Gambar Struk">
+                                            <i class="fa-solid fa-download text-[11px]"></i>
+                                        </button>
+                                    </div>
                                 </div>
                                 <div class="space-y-2">${strukHtml}</div>
                                 <div class="flex justify-between items-center text-xs mt-3 pt-3 border-t border-slate-700/80">
