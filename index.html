@@ -682,6 +682,15 @@
         const DEFAULT_KHUB_SENDER = '6288219763529';
         const DEFAULT_TARGET_WA_GROUP_NAME = 'GRUP PS <> VISCA BARCA';
 
+        // ---- UPLOADER UTAMA (HOSTING PHP SENDIRI) ----
+        // Ganti URL di bawah dengan alamat asli file upload_struk.php di hostingmu
+        const SELF_UPLOAD_URL = 'https://domain-hosting-kamu.com/upload_struk.php';
+        // Samakan dengan const UPLOAD_KEY di dalam upload_struk.php
+        const SELF_UPLOAD_KEY = 'dkriuk_ps_2026';
+        // Biarkan false agar error hosting langsung terlihat (tidak diam-diam mengirim gambar 3 KB dari CDN gratis).
+        // Ubah ke true jika ingin fallback ke CDN gratis saat hosting PHP sedang gangguan.
+        const ALLOW_CDN_FALLBACK = false;
+
         function getWaConfig() {
             const savedProvider = localStorage.getItem(WA_PROVIDER_KEY);
             const webhookUrl = (localStorage.getItem(WA_WEBHOOK_STORAGE_KEY) || '').trim();
@@ -1178,7 +1187,7 @@
             return { timeStr, dur };
         }
 
-        // ================= UPLOAD GAMBAR DIRECT-CDN UNTUK K-HUB (TANPA verifyImageUrl) ====================
+        // ================= UPLOAD GAMBAR UTAMA (upload_struk.php) + FALLBACK OPSIONAL ====================
         async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
             const controller = new AbortController();
             const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -1189,117 +1198,158 @@
             }
         }
 
+        function verifyImageUrlViaImg(url, timeoutMs = 8000) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                const timer = setTimeout(() => {
+                    img.src = '';
+                    reject(new Error('verifikasi gambar timeout'));
+                }, timeoutMs);
+                img.onload = () => {
+                    clearTimeout(timer);
+                    if ((img.naturalWidth || 0) >= 200 && (img.naturalHeight || 0) >= 200) {
+                        resolve({ w: img.naturalWidth, h: img.naturalHeight });
+                    } else {
+                        reject(new Error(`dimensi tidak valid (${img.naturalWidth}x${img.naturalHeight})`));
+                    }
+                };
+                img.onerror = () => {
+                    clearTimeout(timer);
+                    reject(new Error('bukan gambar valid (HTML/403/diblokir)'));
+                };
+                img.src = url;
+            });
+        }
+
+        async function tryUploadAndVerify(name, doUpload, errors) {
+            try {
+                const url = await doUpload();
+                if (!url || !/^https:\/\//i.test(url)) throw new Error('URL kosong');
+                await verifyImageUrlViaImg(url, 8000);
+                return { url, host: name };
+            } catch (err) {
+                const msg = err?.name === 'AbortError' ? 'timeout' : (err?.message || 'gagal');
+                errors.push(`${name}: ${msg}`);
+                return null;
+            }
+        }
+
         async function uploadReceiptImageForGateway(blob, fallbackFileName = '') {
             if (!blob) throw new Error("File gambar struk tidak tersedia.");
+            if ((blob.size || 0) < 10000) {
+                throw new Error(`Ukuran gambar terlalu kecil (${((blob.size || 0) / 1024).toFixed(1)} KB), render diduga gagal.`);
+            }
 
-            // 1. Kompres & batasi lebar maks 1200px agar ringan di sinyal seluler lambat
-            let uploadBlob = blob;
-            let uploadFileName = `struk_ps_${Date.now()}.jpg`;
-            try {
-                const imgUrl = URL.createObjectURL(blob);
-                try {
-                    const imgEl = await new Promise((resolve, reject) => {
-                        const i = new Image();
-                        i.onload = () => resolve(i);
-                        i.onerror = reject;
-                        i.src = imgUrl;
-                    });
-                    const maxW = 1200;
-                    const srcW = imgEl.naturalWidth || imgEl.width;
-                    const srcH = imgEl.naturalHeight || imgEl.height;
-                    const ratio = srcW > maxW ? (maxW / srcW) : 1;
-                    const c = document.createElement('canvas');
-                    c.width = Math.max(1, Math.round(srcW * ratio));
-                    c.height = Math.max(1, Math.round(srcH * ratio));
-                    const ctx = c.getContext('2d');
-                    ctx.fillStyle = '#0f172a';
-                    ctx.fillRect(0, 0, c.width, c.height);
-                    ctx.drawImage(imgEl, 0, 0, c.width, c.height);
-                    const jpegBlob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.82));
-                    if (jpegBlob && jpegBlob.size > 0) uploadBlob = jpegBlob;
-                } finally {
-                    URL.revokeObjectURL(imgUrl);
-                }
-            } catch (_) {
-                uploadFileName = fallbackFileName || `struk_ps_${Date.now()}.png`;
+            const isPng = blob.type === 'image/png' || (/\.png$/i.test(fallbackFileName) && blob.type !== 'image/jpeg');
+            const ext = isPng ? 'png' : 'jpg';
+            const uploadName = fallbackFileName
+                ? `${fallbackFileName.replace(/\.(png|jpe?g)$/i, '')}.${ext}`
+                : `struk_ps_${Date.now()}.${ext}`;
+            const finalSizeKB = Math.round((blob.size || 0) / 1024);
+
+            const targetUrl = String(SELF_UPLOAD_URL || '').trim();
+            if (!targetUrl || /domain-hosting-kamu\.com/i.test(targetUrl)) {
+                throw new Error("Isi dulu SELF_UPLOAD_URL di index.html dengan alamat upload_struk.php di hostingmu.");
             }
 
             const errors = [];
-            const recordErr = (name, err) => {
-                const msg = err?.name === 'AbortError'
-                    ? 'timeout'
-                    : (err?.message || 'gagal');
-                errors.push(`${name}: ${msg}`);
-            };
 
-            // 1. uguu.se (tautan sementara ~3 jam)
+            // 1. UPLOADER UTAMA: upload_struk.php di hosting sendiri
             try {
                 const fd = new FormData();
-                fd.append('files[]', uploadBlob, uploadFileName);
-                const res = await fetchWithTimeout('https://uguu.se/upload', { method: 'POST', body: fd }, 10000);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const json = await res.json();
-                const url = json?.files?.[0]?.url;
-                if (url && /^https:\/\//i.test(url)) return url;
-                throw new Error('URL kosong');
-            } catch (e) { recordErr('uguu', e); }
+                fd.append('key', SELF_UPLOAD_KEY);
+                fd.append('file', blob, uploadName);
 
-            // 2. qu.ax
-            try {
-                const fd = new FormData();
-                fd.append('files[]', uploadBlob, uploadFileName);
-                const res = await fetchWithTimeout('https://qu.ax/upload.php', { method: 'POST', body: fd }, 10000);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const json = await res.json();
-                const url = json?.files?.[0]?.url;
-                if (url && /^https:\/\//i.test(url)) return url;
-                throw new Error('URL kosong');
-            } catch (e) { recordErr('qu.ax', e); }
+                const res = await fetchWithTimeout(targetUrl, { method: 'POST', body: fd }, 15000);
+                const rawText = await res.text();
+                let json = {};
+                try {
+                    json = rawText ? JSON.parse(rawText) : {};
+                } catch (_) {
+                    throw new Error(`respons bukan JSON/HTML (HTTP ${res.status})`);
+                }
 
-            // 3. tmpfiles.org (ubah URL halaman ke tautan langsung /dl/)
-            try {
-                const fd = new FormData();
-                fd.append('file', uploadBlob, uploadFileName);
-                const res = await fetchWithTimeout('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd }, 10000);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const json = await res.json();
-                const rawUrl = json?.data?.url;
-                if (rawUrl) {
-                    const dlUrl = rawUrl
+                if (!res.ok || !json.status || !/^https?:\/\//i.test(json.url || '')) {
+                    throw new Error(json.message || `HTTP ${res.status}`);
+                }
+
+                try {
+                    await verifyImageUrlViaImg(json.url, 8000);
+                } catch (verifyErr) {
+                    if (!/timeout/i.test(String(verifyErr?.message || ''))) {
+                        throw new Error(`file tersimpan tapi URL tidak bisa dibuka publik (${verifyErr.message})`);
+                    }
+                }
+
+                return {
+                    url: json.url,
+                    host: 'hosting sendiri',
+                    sizeKB: json.sizeKB || finalSizeKB
+                };
+            } catch (e) {
+                const msg = e?.name === 'AbortError' ? 'timeout' : (e?.message || 'gagal');
+                if (!ALLOW_CDN_FALLBACK) {
+                    throw new Error(`Upload upload_struk.php gagal: ${msg}`);
+                }
+                errors.push(`hosting: ${msg}`);
+            }
+
+            // 2. FALLBACK OPSIONAL KE CDN GRATIS (aktif hanya jika ALLOW_CDN_FALLBACK = true)
+            const uploaders = [
+                ['uguu.se', async () => {
+                    const fd = new FormData();
+                    fd.append('files[]', blob, uploadName);
+                    const res = await fetchWithTimeout('https://uguu.se/upload', { method: 'POST', body: fd }, 10000);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    return json?.files?.[0]?.url;
+                }],
+                ['qu.ax', async () => {
+                    const fd = new FormData();
+                    fd.append('files[]', blob, uploadName);
+                    const res = await fetchWithTimeout('https://qu.ax/upload.php', { method: 'POST', body: fd }, 10000);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    return json?.files?.[0]?.url;
+                }],
+                ['litterbox', async () => {
+                    const fd = new FormData();
+                    fd.append('reqtype', 'fileupload');
+                    fd.append('time', '1h');
+                    fd.append('fileToUpload', blob, uploadName);
+                    const res = await fetchWithTimeout('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: fd }, 10000);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    return (await res.text()).trim();
+                }],
+                ['pixelvault', async () => {
+                    const fd = new FormData();
+                    fd.append('file', blob, uploadName);
+                    const res = await fetchWithTimeout('https://api.pixelvault.dev/v1/images', { method: 'POST', body: fd }, 10000);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    return json?.data?.url;
+                }],
+                ['tmpfiles', async () => {
+                    const fd = new FormData();
+                    fd.append('file', blob, uploadName);
+                    const res = await fetchWithTimeout('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd }, 10000);
+                    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                    const json = await res.json();
+                    const rawUrl = json?.data?.url;
+                    if (!rawUrl) return '';
+                    return rawUrl
                         .replace(/^http:\/\//i, 'https://')
                         .replace(/^(https:\/\/tmpfiles\.org)\/(?!dl\/)/i, '$1/dl/');
-                    if (/^https:\/\/tmpfiles\.org\/dl\//i.test(dlUrl)) return dlUrl;
-                }
-                throw new Error('URL tidak valid');
-            } catch (e) { recordErr('tmpfiles', e); }
+                }]
+            ];
 
-            // 4. PixelVault (tanpa API key, batas 5 MB, terhapus ~30 hari)
-            try {
-                const fd = new FormData();
-                fd.append('file', uploadBlob, uploadFileName);
-                const res = await fetchWithTimeout('https://api.pixelvault.dev/v1/images', { method: 'POST', body: fd }, 10000);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const json = await res.json();
-                const url = json?.data?.url;
-                if (url && /^https:\/\//i.test(url)) return url;
-                throw new Error('URL kosong');
-            } catch (e) { recordErr('pixelvault', e); }
+            for (const [name, fn] of uploaders) {
+                const ok = await tryUploadAndVerify(name, fn, errors);
+                if (ok) return { ...ok, sizeKB: finalSizeKB };
+            }
 
-            // 5. litterbox.catbox.moe (tautan sementara 1 jam)
-            try {
-                const fd = new FormData();
-                fd.append('reqtype', 'fileupload');
-                fd.append('time', '1h');
-                fd.append('fileToUpload', uploadBlob, uploadFileName);
-                const res = await fetchWithTimeout('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: fd }, 10000);
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                const url = (await res.text()).trim();
-                if (/^https:\/\/litter\.catbox\.moe\//i.test(url)) return url;
-                throw new Error('URL tidak valid');
-            } catch (e) { recordErr('litterbox', e); }
-
-            console.error('CDN upload errors:', errors);
-            throw new Error(`Gagal upload CDN (${errors.join(' | ')})`);
+            console.error('Upload errors:', errors);
+            throw new Error(`Semua uploader gagal (${errors.join(' | ')})`);
         }
 
         // ================= RENDER GAMBAR STRUK RAPI (DOWNLOAD & WA) ====================
@@ -1591,7 +1641,7 @@
 
             try {
                 const asset = preRenderedAsset || await renderReceiptAsset(session, isFinalizing, isHistoryMode);
-                const { blob, jpegBlob, dataUrl, fileName, pngFile } = asset;
+                const { blob, jpegBlob, dataUrl, fileName, jpgFileName, pngFile } = asset;
 
                 // JALUR 0: K-HUB API (k-hub.my.id/send-media, HANYA GAMBAR TANPA CAPTION)
                 if (cfg.provider === 'khub') {
@@ -1599,7 +1649,11 @@
                         throw new Error("URL, API Key, Sender, atau ID Grup K-Hub belum diisi.");
                     }
                     const baseUrl = cfg.khubUrl.replace(/\/+$/, '');
-                    const imageUrl = await uploadReceiptImageForGateway(blob || jpegBlob, fileName);
+                    const uploadTarget = (jpegBlob && jpegBlob.size >= 10000) ? jpegBlob : blob;
+                    const uploadName = uploadTarget === jpegBlob ? (jpgFileName || fileName) : fileName;
+                    const uploaded = await uploadReceiptImageForGateway(uploadTarget, uploadName);
+                    const imageUrl = uploaded.url;
+                    console.log('K-Hub media upload:', uploaded);
 
                     try {
                         const res = await fetch(`${baseUrl}/send-media`, {
@@ -1627,7 +1681,7 @@
                         }
                     }
 
-                    showToast(`Gambar struk terkirim ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
+                    showToast(`Gambar terkirim via ${uploaded.host} (${uploaded.sizeKB} KB) ke ${DEFAULT_TARGET_WA_GROUP_NAME}!`, "success");
                     return;
                 }
 
