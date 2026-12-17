@@ -682,13 +682,9 @@
         const DEFAULT_KHUB_SENDER = '6288219763529';
         const DEFAULT_TARGET_WA_GROUP_NAME = 'GRUP PS <> VISCA BARCA';
 
-        // ---- UPLOADER UTAMA (HOSTING PHP SENDIRI) ----
-        // Ganti URL di bawah dengan alamat asli file upload_struk.php di hostingmu
-        const SELF_UPLOAD_URL = 'https://domain-hosting-kamu.com/upload_struk.php';
-        // Samakan dengan const UPLOAD_KEY di dalam upload_struk.php
+        // ---- UPLOADER UTAMA (HOSTING PHP SENDIRI DI DEWABIZ) ----
+        const SELF_UPLOAD_URL = 'https://api.deka-web.online/upload_struk.php';
         const SELF_UPLOAD_KEY = 'dkriuk_ps_2026';
-        // Biarkan false agar error hosting langsung terlihat (tidak diam-diam mengirim gambar 3 KB dari CDN gratis).
-        // Ubah ke true jika ingin fallback ke CDN gratis saat hosting PHP sedang gangguan.
         const ALLOW_CDN_FALLBACK = false;
 
         function getWaConfig() {
@@ -1248,13 +1244,13 @@
             const finalSizeKB = Math.round((blob.size || 0) / 1024);
 
             const targetUrl = String(SELF_UPLOAD_URL || '').trim();
-            if (!targetUrl || /domain-hosting-kamu\.com/i.test(targetUrl)) {
-                throw new Error("Isi dulu SELF_UPLOAD_URL di index.html dengan alamat upload_struk.php di hostingmu.");
+            if (!targetUrl) {
+                throw new Error("URL upload_struk.php kosong.");
             }
 
             const errors = [];
 
-            // 1. UPLOADER UTAMA: upload_struk.php di hosting sendiri
+            // 1. UPLOADER UTAMA: upload_struk.php di api.deka-web.online
             try {
                 const fd = new FormData();
                 fd.append('key', SELF_UPLOAD_KEY);
