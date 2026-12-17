@@ -605,9 +605,9 @@
     </div>
 
     <!-- TOAST -->
-    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 bg-slate-800 border border-slate-700 text-white px-6 py-3 rounded-full shadow-2xl z-[400] opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
-        <i id="toast-icon" class="fa-solid fa-info-circle text-orange-400"></i>
-        <span id="toast-msg" class="text-sm font-medium">Message</span>
+    <div id="toast" class="fixed top-4 left-1/2 transform -translate-x-1/2 max-w-[90vw] bg-slate-800 border border-slate-700 text-white px-4 py-2.5 rounded-2xl shadow-2xl z-[400] opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <i id="toast-icon" class="fa-solid fa-info-circle text-orange-400 shrink-0"></i>
+        <span id="toast-msg" class="text-xs sm:text-sm font-medium leading-snug break-words">Message</span>
     </div>
 
     <!-- Modal keamanan untuk edit/hapus sesi riwayat -->
@@ -1110,14 +1110,15 @@
             const icon = document.getElementById('toast-icon');
             if (icon) {
                 icon.className = type === 'error'
-                    ? 'fa-solid fa-circle-exclamation text-red-400'
+                    ? 'fa-solid fa-circle-exclamation text-red-400 shrink-0'
                     : type === 'success'
-                        ? 'fa-solid fa-circle-check text-green-400'
-                        : 'fa-solid fa-info-circle text-orange-400';
+                        ? 'fa-solid fa-circle-check text-green-400 shrink-0'
+                        : 'fa-solid fa-info-circle text-orange-400 shrink-0';
             }
             toast.classList.remove('opacity-0', 'pointer-events-none');
             clearTimeout(window.__toastTimer);
-            window.__toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 4500);
+            const duration = type === 'error' ? 6500 : 4500;
+            window.__toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), duration);
         };
 
         function getSessionById(rawId) {
@@ -1177,77 +1178,128 @@
             return { timeStr, dur };
         }
 
-        // ================= VERIFIKASI & UPLOAD GAMBAR DIRECT-CDN UNTUK K-HUB ====================
-        function verifyImageUrl(url, timeoutMs = 4500) {
-            return new Promise((resolve) => {
-                if (!url || !/^https?:\/\//i.test(url)) return resolve(false);
-                const img = new Image();
-                const timer = setTimeout(() => {
-                    img.src = '';
-                    resolve(false);
-                }, timeoutMs);
-                img.onload = () => {
-                    clearTimeout(timer);
-                    resolve((img.naturalWidth || img.width || 0) > 10);
-                };
-                img.onerror = () => {
-                    clearTimeout(timer);
-                    resolve(false);
-                };
-                img.src = url;
-            });
+        // ================= UPLOAD GAMBAR DIRECT-CDN UNTUK K-HUB (TANPA verifyImageUrl) ====================
+        async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), timeoutMs);
+            try {
+                return await fetch(url, { ...options, signal: controller.signal });
+            } finally {
+                clearTimeout(timer);
+            }
         }
 
-        async function uploadReceiptImageForGateway(uploadBlob, uploadFileName) {
-            if (!uploadBlob) throw new Error("File gambar struk tidak tersedia.");
+        async function uploadReceiptImageForGateway(blob, fallbackFileName = '') {
+            if (!blob) throw new Error("File gambar struk tidak tersedia.");
 
-            // 1. uguu.se (Direct Nginx static image URL, CORS-enabled, tanpa halaman HTML)
+            // 1. Kompres & batasi lebar maks 1200px agar ringan di sinyal seluler lambat
+            let uploadBlob = blob;
+            let uploadFileName = `struk_ps_${Date.now()}.jpg`;
             try {
-                const fd1 = new FormData();
-                fd1.append('files[]', uploadBlob, uploadFileName);
-                const res1 = await fetch('https://uguu.se/upload', {
-                    method: 'POST',
-                    body: fd1
-                });
-                const json1 = await res1.json();
-                const url1 = json1?.files?.[0]?.url;
-                if (url1 && await verifyImageUrl(url1)) {
-                    return url1;
+                const imgUrl = URL.createObjectURL(blob);
+                try {
+                    const imgEl = await new Promise((resolve, reject) => {
+                        const i = new Image();
+                        i.onload = () => resolve(i);
+                        i.onerror = reject;
+                        i.src = imgUrl;
+                    });
+                    const maxW = 1200;
+                    const srcW = imgEl.naturalWidth || imgEl.width;
+                    const srcH = imgEl.naturalHeight || imgEl.height;
+                    const ratio = srcW > maxW ? (maxW / srcW) : 1;
+                    const c = document.createElement('canvas');
+                    c.width = Math.max(1, Math.round(srcW * ratio));
+                    c.height = Math.max(1, Math.round(srcH * ratio));
+                    const ctx = c.getContext('2d');
+                    ctx.fillStyle = '#0f172a';
+                    ctx.fillRect(0, 0, c.width, c.height);
+                    ctx.drawImage(imgEl, 0, 0, c.width, c.height);
+                    const jpegBlob = await new Promise((resolve) => c.toBlob(resolve, 'image/jpeg', 0.82));
+                    if (jpegBlob && jpegBlob.size > 0) uploadBlob = jpegBlob;
+                } finally {
+                    URL.revokeObjectURL(imgUrl);
                 }
-            } catch (_) {}
+            } catch (_) {
+                uploadFileName = fallbackFileName || `struk_ps_${Date.now()}.png`;
+            }
 
-            // 2. qu.ax (Direct static image URL, CORS-enabled)
+            const errors = [];
+            const recordErr = (name, err) => {
+                const msg = err?.name === 'AbortError'
+                    ? 'timeout'
+                    : (err?.message || 'gagal');
+                errors.push(`${name}: ${msg}`);
+            };
+
+            // 1. uguu.se (tautan sementara ~3 jam)
             try {
-                const fd2 = new FormData();
-                fd2.append('files[]', uploadBlob, uploadFileName);
-                const res2 = await fetch('https://qu.ax/upload.php', {
-                    method: 'POST',
-                    body: fd2
-                });
-                const json2 = await res2.json();
-                const url2 = json2?.files?.[0]?.url;
-                if (url2 && await verifyImageUrl(url2)) {
-                    return url2;
-                }
-            } catch (_) {}
+                const fd = new FormData();
+                fd.append('files[]', uploadBlob, uploadFileName);
+                const res = await fetchWithTimeout('https://uguu.se/upload', { method: 'POST', body: fd }, 10000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                const url = json?.files?.[0]?.url;
+                if (url && /^https:\/\//i.test(url)) return url;
+                throw new Error('URL kosong');
+            } catch (e) { recordErr('uguu', e); }
 
-            // 3. litterbox.catbox.moe (Direct static image URL 1 jam)
+            // 2. qu.ax
             try {
-                const fd3 = new FormData();
-                fd3.append('reqtype', 'fileupload');
-                fd3.append('time', '1h');
-                fd3.append('fileToUpload', uploadBlob, uploadFileName);
-                const res3 = await fetch('https://litterbox.catbox.moe/resources/internals/api.php', {
-                    method: 'POST',
-                    body: fd3
-                });
-                const url3 = (await res3.text()).trim();
-                if (/^https:\/\/litter\.catbox\.moe\//i.test(url3) && await verifyImageUrl(url3)) {
-                    return url3;
-                }
-            } catch (_) {}
+                const fd = new FormData();
+                fd.append('files[]', uploadBlob, uploadFileName);
+                const res = await fetchWithTimeout('https://qu.ax/upload.php', { method: 'POST', body: fd }, 10000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                const url = json?.files?.[0]?.url;
+                if (url && /^https:\/\//i.test(url)) return url;
+                throw new Error('URL kosong');
+            } catch (e) { recordErr('qu.ax', e); }
 
-            throw new Error("Gagal mengunggah file gambar ke server CDN sementara. Coba lagi.");
+            // 3. tmpfiles.org (ubah URL halaman ke tautan langsung /dl/)
+            try {
+                const fd = new FormData();
+                fd.append('file', uploadBlob, uploadFileName);
+                const res = await fetchWithTimeout('https://tmpfiles.org/api/v1/upload', { method: 'POST', body: fd }, 10000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                const rawUrl = json?.data?.url;
+                if (rawUrl) {
+                    const dlUrl = rawUrl
+                        .replace(/^http:\/\//i, 'https://')
+                        .replace(/^(https:\/\/tmpfiles\.org)\/(?!dl\/)/i, '$1/dl/');
+                    if (/^https:\/\/tmpfiles\.org\/dl\//i.test(dlUrl)) return dlUrl;
+                }
+                throw new Error('URL tidak valid');
+            } catch (e) { recordErr('tmpfiles', e); }
+
+            // 4. PixelVault (tanpa API key, batas 5 MB, terhapus ~30 hari)
+            try {
+                const fd = new FormData();
+                fd.append('file', uploadBlob, uploadFileName);
+                const res = await fetchWithTimeout('https://api.pixelvault.dev/v1/images', { method: 'POST', body: fd }, 10000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const json = await res.json();
+                const url = json?.data?.url;
+                if (url && /^https:\/\//i.test(url)) return url;
+                throw new Error('URL kosong');
+            } catch (e) { recordErr('pixelvault', e); }
+
+            // 5. litterbox.catbox.moe (tautan sementara 1 jam)
+            try {
+                const fd = new FormData();
+                fd.append('reqtype', 'fileupload');
+                fd.append('time', '1h');
+                fd.append('fileToUpload', uploadBlob, uploadFileName);
+                const res = await fetchWithTimeout('https://litterbox.catbox.moe/resources/internals/api.php', { method: 'POST', body: fd }, 10000);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const url = (await res.text()).trim();
+                if (/^https:\/\/litter\.catbox\.moe\//i.test(url)) return url;
+                throw new Error('URL tidak valid');
+            } catch (e) { recordErr('litterbox', e); }
+
+            console.error('CDN upload errors:', errors);
+            throw new Error(`Gagal upload CDN (${errors.join(' | ')})`);
         }
 
         // ================= RENDER GAMBAR STRUK RAPI (DOWNLOAD & WA) ====================
@@ -1480,7 +1532,7 @@
                 });
 
                 const jpegBlob = await new Promise((resolve) => {
-                    canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.92);
+                    canvas.toBlob((b) => resolve(b), 'image/jpeg', 0.82);
                 });
 
                 const pngFile = (blob && typeof File !== 'undefined')
@@ -1539,7 +1591,7 @@
 
             try {
                 const asset = preRenderedAsset || await renderReceiptAsset(session, isFinalizing, isHistoryMode);
-                const { blob, jpegBlob, dataUrl, fileName, jpgFileName, pngFile } = asset;
+                const { blob, jpegBlob, dataUrl, fileName, pngFile } = asset;
 
                 // JALUR 0: K-HUB API (k-hub.my.id/send-media, HANYA GAMBAR TANPA CAPTION)
                 if (cfg.provider === 'khub') {
@@ -1547,7 +1599,7 @@
                         throw new Error("URL, API Key, Sender, atau ID Grup K-Hub belum diisi.");
                     }
                     const baseUrl = cfg.khubUrl.replace(/\/+$/, '');
-                    const imageUrl = await uploadReceiptImageForGateway(jpegBlob || blob, jpegBlob ? jpgFileName : fileName);
+                    const imageUrl = await uploadReceiptImageForGateway(blob || jpegBlob, fileName);
 
                     try {
                         const res = await fetch(`${baseUrl}/send-media`, {
