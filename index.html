@@ -108,6 +108,85 @@
         input[type="number"] { -moz-appearance: textfield; }
         input[type="time"]::-webkit-calendar-picker-indicator,
         input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); opacity: 0.5; cursor: pointer; }
+
+        /* ================= STYLE TUTORIAL PES PS4 ================= */
+        .ps-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 22px;
+            height: 22px;
+            padding: 0 6px;
+            border-radius: 9999px;
+            font-size: 10px;
+            font-weight: 800;
+            line-height: 1;
+            letter-spacing: 0.02em;
+            border: 1px solid rgba(148, 163, 184, 0.4);
+            background: #0f172a;
+            color: #e2e8f0;
+            box-shadow: inset 0 -1px 0 rgba(0,0,0,0.45);
+            vertical-align: middle;
+        }
+        .ps-btn-x {
+            color: #38bdf8;
+            border-color: rgba(56, 189, 248, 0.55);
+            background: rgba(14, 165, 233, 0.14);
+        }
+        .ps-btn-o {
+            color: #f87171;
+            border-color: rgba(248, 113, 113, 0.55);
+            background: rgba(239, 68, 68, 0.14);
+        }
+        .ps-btn-sq {
+            color: #f472b6;
+            border-color: rgba(244, 114, 182, 0.55);
+            background: rgba(236, 72, 153, 0.14);
+        }
+        .ps-btn-tri {
+            color: #34d399;
+            border-color: rgba(52, 211, 153, 0.55);
+            background: rgba(16, 185, 129, 0.14);
+        }
+        .ps-btn-shoulder {
+            border-radius: 6px;
+            color: #f8fafc;
+            border-color: rgba(148, 163, 184, 0.55);
+            background: #334155;
+        }
+        .ps-btn-stick {
+            border-radius: 9999px;
+            color: #fbbf24;
+            border-color: rgba(251, 191, 36, 0.5);
+            background: rgba(245, 158, 11, 0.14);
+        }
+        .ps-btn-dpad {
+            border-radius: 5px;
+            color: #cbd5e1;
+            border-color: rgba(100, 116, 139, 0.6);
+            background: #1e293b;
+        }
+        .ps-sep {
+            color: #64748b;
+            font-size: 10px;
+            font-weight: 700;
+            margin: 0 2px;
+        }
+        .pes-cat-btn {
+            white-space: nowrap;
+            transition: all 0.18s ease;
+        }
+        .pes-cat-active {
+            background: linear-gradient(135deg, #7c3aed 0%, #f97316 100%);
+            color: #ffffff !important;
+            border-color: transparent !important;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35);
+        }
+        .pes-level-active {
+            background-color: rgba(139, 92, 246, 0.25);
+            color: #ddd6fe !important;
+            border-color: rgba(167, 139, 250, 0.65) !important;
+        }
     </style>
 </head>
 <body class="min-h-screen flex flex-col pb-20">
@@ -163,6 +242,10 @@
                     <div class="border-t border-slate-700/70 mt-1.5 pt-1.5 space-y-1">
                         <button onclick="openGuideModal()" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-sky-400 hover:bg-slate-700/80 transition-colors">
                             <i class="fa-solid fa-book-open w-4 text-center text-sm"></i> PANDUAN PENGGUNAAN
+                        </button>
+                        <button onclick="openPesTutorialModal()" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-violet-400 hover:bg-slate-700/80 transition-colors">
+                            <span class="flex items-center gap-2.5"><i class="fa-solid fa-gamepad w-4 text-center text-sm"></i> TUTORIAL PES PS4</span>
+                            <span class="text-[9px] px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 border border-violet-500/40">BARU</span>
                         </button>
                         <a href="https://sites.google.com/view/score808link-5" target="_blank" rel="noopener noreferrer" onclick="document.getElementById('header-dropdown-menu').classList.add('hidden')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-bold text-amber-400 hover:bg-slate-700/80 transition-colors">
                             <span class="flex items-center gap-2.5"><i class="fa-solid fa-futbol w-4 text-center text-sm"></i> JADWAL BOLA</span>
@@ -374,6 +457,67 @@
         </div>
     </div>
 
+    <!-- MODAL: TUTORIAL PES PS4 LENGKAP -->
+    <div id="modal-pes-tutorial" onclick="if(event.target === this) closePesTutorialModal()" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-[350] hidden flex items-center justify-center p-3 sm:p-4">
+        <div class="bg-slate-900 w-full max-w-md rounded-3xl border border-slate-700 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <!-- HEADER MODAL -->
+            <div class="p-4 border-b border-slate-800 bg-slate-900/95 flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-full bg-violet-500/15 border border-violet-500/35 text-violet-400 flex items-center justify-center">
+                        <i class="fa-solid fa-gamepad"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-base font-extrabold text-white leading-tight">Tutorial PES PS4 Lengkap</h2>
+                        <p class="text-[11px] text-slate-400">DualShock 4 • Kontrol Klasik (Sprint R1)</p>
+                    </div>
+                </div>
+                <button onclick="closePesTutorialModal()" class="w-8 h-8 rounded-full bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- SEARCH & FILTER AREA (TETAP DI ATAS SAAT SCROLL) -->
+            <div class="p-3.5 pb-2.5 border-b border-slate-800/80 bg-slate-900/90 space-y-2.5 shrink-0">
+                <!-- PENCARIAN -->
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input id="pes-search-input" type="text" oninput="onPesSearchInput(this.value)" placeholder="Cari teknik... (contoh: los bola, tiki-taka, kiper, R1)" class="w-full bg-slate-800 border border-slate-700 rounded-xl pl-9 pr-8 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-violet-500 transition-colors">
+                    <button id="pes-search-clear" onclick="clearPesSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs">
+                        <i class="fa-solid fa-circle-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- TAB KATEGORI (HORIZONTAL SCROLL) -->
+                <div id="pes-category-tabs" class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5"></div>
+
+                <!-- FILTER LEVEL & JUMLAH -->
+                <div class="flex items-center justify-between gap-2">
+                    <div id="pes-level-filters" class="flex items-center gap-1 overflow-x-auto hide-scrollbar">
+                        <button onclick="setPesLevel('all')" data-level="all" class="pes-level-btn pes-level-active text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 text-slate-400 transition-colors">Semua</button>
+                        <button onclick="setPesLevel('Pemula')" data-level="Pemula" class="pes-level-btn text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 text-slate-400 transition-colors">Pemula</button>
+                        <button onclick="setPesLevel('Menengah')" data-level="Menengah" class="pes-level-btn text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 text-slate-400 transition-colors">Menengah</button>
+                        <button onclick="setPesLevel('Pro')" data-level="Pro" class="pes-level-btn text-[10px] font-bold px-2.5 py-1 rounded-lg border border-slate-700 text-slate-400 transition-colors">Pro</button>
+                    </div>
+                    <span id="pes-result-count" class="text-[10px] font-bold text-slate-400 whitespace-nowrap shrink-0">0 Teknik</span>
+                </div>
+            </div>
+
+            <!-- KONTEN DAFTAR TUTORIAL -->
+            <div id="pes-tutorial-content" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 hide-scrollbar"></div>
+
+            <!-- FOOTER QUICK LEGEND & TUTUP -->
+            <div class="p-3.5 border-t border-slate-800 bg-slate-900/95 space-y-2.5 shrink-0">
+                <div class="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] text-slate-400">
+                    <span><span class="ps-btn ps-btn-shoulder">R1</span> Lari/Dummy</span>
+                    <span><span class="ps-btn ps-btn-shoulder">L1</span> Ganti Kursor/Chip</span>
+                    <span><span class="ps-btn ps-btn-shoulder">R2</span> Finesse/Kontrol</span>
+                    <span><span class="ps-btn ps-btn-x">×</span> Umpan/Press</span>
+                    <span><span class="ps-btn ps-btn-sq">□</span> Tembak</span>
+                </div>
+                <button onclick="closePesTutorialModal()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-orange-500 hover:opacity-90 font-bold text-white text-sm shadow-lg transition-opacity">Tutup Tutorial</button>
+            </div>
+        </div>
+    </div>
     <!-- MODAL: LOGIN -->
     <div id="modal-login" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[350] hidden flex items-center justify-center p-4">
         <div class="bg-slate-900 w-full max-w-sm rounded-3xl border border-slate-700 p-6 shadow-2xl">
@@ -667,6 +811,772 @@
             document.getElementById('modal-panduan').classList.add('hidden');
         };
 
+        // ================= TUTORIAL PES PS4 LENGKAP =================
+        const PES_FAV_STORAGE_KEY = 'dkriuk_ps_pes_favs';
+        let pesActiveCategory = 'all';
+        let pesActiveLevel = 'all';
+        let pesSearchQuery = '';
+        let pesExpandedIds = new Set();
+
+        function loadPesFavs() {
+            try {
+                const raw = localStorage.getItem(PES_FAV_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (_) {
+                return new Set();
+            }
+        }
+        function savePesFavs(favSet) {
+            try {
+                localStorage.setItem(PES_FAV_STORAGE_KEY, JSON.stringify([...favSet]));
+            } catch (_) {}
+        }
+        let pesFavorites = loadPesFavs();
+
+        const PES_CATEGORIES = [
+            { id: 'all', label: 'Semua', icon: 'fa-layer-group' },
+            { id: 'favorit', label: 'Favorit', icon: 'fa-star' },
+            { id: 'dasar', label: 'Dasar', icon: 'fa-gamepad' },
+            { id: 'serang', label: 'Serang & Tiki-Taka', icon: 'fa-bolt' },
+            { id: 'dribble', label: 'Dribble & Skill', icon: 'fa-wand-magic-sparkles' },
+            { id: 'bertahan', label: 'Bertahan & Kiper', icon: 'fa-shield-halved' },
+            { id: 'setpiece', label: 'Set Piece', icon: 'fa-bullseye' },
+            { id: 'taktik', label: 'Taktik & Formasi', icon: 'fa-chess-board' }
+        ];
+
+        const PES_TUTORIAL_DATA = [
+            // --- DASAR & KONTROL ---
+            {
+                id: 'sprint-dash',
+                cat: 'dasar',
+                level: 'Pemula',
+                title: 'Lari / Dash & Speed Burst',
+                combo: [['R1', 'shoulder'], ['+', 'sep'], ['L', 'stick'], ['atau', 'sep'], ['R1', 'shoulder'], ['×2', 'sep']],
+                summary: 'Sprint cepat dan dorong bola jauh di ruang kosong.',
+                steps: 'Tahan R1 sambil arahkan Analog Kiri (L). Saat ada ruang kosong lebar di depan, ketuk R1 dua kali cepat untuk mendorong bola jauh (Speed Burst) melewati bek lambat.',
+                tips: 'Jangan tahan R1 terus-menerus saat di area padat karena kontrol bola jadi jauh dan mudah direbut bek. Lepas R1 sebelum mengumpan atau menembak agar akurasi maksimal.',
+                tags: 'lari sprint dash r1 speed burst cepat knock on'
+            },
+            {
+                id: 'umpan-pendek',
+                cat: 'dasar',
+                level: 'Pemula',
+                title: 'Umpan Pendek Akurat',
+                combo: [['L', 'stick'], ['+', 'sep'], ['×', 'x']],
+                summary: 'Dasar membangun serangan cepat dari kaki ke kaki.',
+                steps: 'Arahkan Analog Kiri ke rekan setim, lalu tekan ×. Isi power bar tipis (sekitar 20–40%) untuk umpan dekat dan lebih penuh (60–80%) untuk umpan datar keras melewati lawan.',
+                tips: 'Pastikan badan pemain menghadap ke arah penerima sebelum menekan × agar bola tidak melenceng atau lemah.',
+                tags: 'umpan pass pendek datar x'
+            },
+            {
+                id: 'umpan-terobosan',
+                cat: 'dasar',
+                level: 'Pemula',
+                title: 'Umpan Terobosan Datar & Lambung',
+                combo: [['△', 'tri'], ['/', 'sep'], ['L1', 'shoulder'], ['+', 'sep'], ['△', 'tri']],
+                summary: 'Mengirim bola ke ruang kosong di depan striker yang lari.',
+                steps: 'Tekan △ untuk terobosan mendatar (through ball). Tahan L1 + △ untuk umpan terobosan lambung (lofted through ball) melewati garis bek tinggi.',
+                tips: 'Tunggu sampai kaki striker tepat sejajar dengan bek terakhir agar terhindar dari jebakan offside.',
+                tags: 'terobosan through ball segitiga lob lambung l1'
+            },
+            {
+                id: 'kontrol-pertama',
+                cat: 'dasar',
+                level: 'Pemula',
+                title: 'Kontrol Bola Pertama (First Touch)',
+                combo: [['Lepas', 'sep'], ['R1', 'shoulder'], ['+', 'sep'], ['L', 'stick']],
+                summary: 'Bola langsung lengket di kaki dan menghadap ke ruang kosong.',
+                steps: 'Sesaat sebelum bola sampai, lepas tombol R1 lalu arahkan L ke ruang kosong (bukan langsung ke arah bek). Jika ingin kontrol super halus di PES lama (2017–2019), tahan R2 saat menerima bola.',
+                tips: 'First touch yang mengarah ke sisi berlawanan dari bek jauh lebih efektif daripada skill rumit di tengah lapangan.',
+                tags: 'kontrol bola first touch terima bola r2'
+            },
+            {
+                id: 'shielding',
+                cat: 'dasar',
+                level: 'Menengah',
+                title: 'Melindungi Bola (Shielding)',
+                combo: [['Lepas', 'sep'], ['R1', 'shoulder'], ['+', 'sep'], ['Belakangi Bek', 'sep']],
+                summary: 'Menahan badan di antara bola dan bek agar tidak mudah direbut.',
+                steps: 'Saat ditekan dari belakang, lepas R1 dan posisikan punggung pemain menghadap bek lawan. Pemain berbadan besar/Balance tinggi otomatis menjaga bola tetap aman.',
+                tips: 'Cocok dipakai striker target man (CF) di depan kotak penalti sambil menunggu gelandang (AMF/CMF) menusuk ke kotak.',
+                tags: 'shield melindungi bola badan punggung tahan'
+            },
+            {
+                id: 'super-cancel',
+                cat: 'dasar',
+                level: 'Pro',
+                title: 'Super Cancel (Batalkan Perintah)',
+                combo: [['R1', 'shoulder'], ['+', 'sep'], ['R2', 'shoulder']],
+                summary: 'Membatalkan umpan/tembakan atau lari otomatis agar bebas bergerak.',
+                steps: 'Tekan R1 + R2 bersamaan segera setelah salah pencet tembakan/umpan (sebelum bola ditendang). Saat mengejar bola liar, tahan R1 + R2 agar pemain bebas memotong jalur di depan bek.',
+                tips: 'Wajib dikuasai pemain kompetitif karena efektif untuk memotong arah bola lambung, mencegah gol bunuh diri, dan membatalkan lari kaku ke arah offside.',
+                tags: 'super cancel batal r1 r2 potong bola pro'
+            },
+            {
+                id: 'manual-pass-shot',
+                cat: 'dasar',
+                level: 'Pro',
+                title: 'Manual Pass & Manual Shot',
+                combo: [['L2', 'shoulder'], ['+', 'sep'], ['×', 'x'], ['/', 'sep'], ['□', 'sq'], ['/', 'sep'], ['△', 'tri']],
+                summary: 'Umpan atau tembakan 100% mengikuti arah analog tanpa bantuan AI.',
+                steps: 'Tahan L2 lalu tekan ×, △, ○, atau □. Akan muncul panah putih petunjuk arah tepat ke mana bola akan meluncur.',
+                tips: 'Sangat tajam untuk umpan terobosan ke ruang yang tidak terbaca AI atau umpan balik ke gelandang di luar kotak penalti.',
+                tags: 'manual pass shot l2 bebas'
+            },
+            {
+                id: 'ganti-kursor-manual',
+                cat: 'dasar',
+                level: 'Menengah',
+                title: 'Ganti Kursor Spesifik (R3)',
+                combo: [['L1', 'shoulder'], ['atau', 'sep'], ['R3', 'stick']],
+                summary: 'Langsung memilih bek tengah atau DMF yang diinginkan.',
+                steps: 'L1 memindahkan kursor otomatis ke pemain terdekat. Untuk langsung pindah ke bek paling belakang saat lawan mau terobosan, jentik Analog Kanan (R3) mengarah ke posisi bek tersebut.',
+                tips: 'Jangan terlalu sering panik menekan L1 beruntun. Pilih DMF dengan R3 lebih awal untuk menutup jalur umpan tengah.',
+                tags: 'kursor switch cursor r3 l1 pilih bek ganti pemain'
+            },
+
+            // --- MENYERANG & TIKI-TAKA ---
+            {
+                id: 'one-two',
+                cat: 'serang',
+                level: 'Pemula',
+                title: 'Umpan Satu-Dua (One-Two / Wall Pass)',
+                combo: [['L1', 'shoulder'], ['+', 'sep'], ['×', 'x'], ['→', 'sep'], ['△', 'tri']],
+                summary: 'Pengumpan langsung berlari menusuk ke belakang garis bek.',
+                steps: 'Tahan L1 lalu tekan × ke rekan setim. Begitu bola lepas, pengumpan langsung berlari maju menembus pertahanan. Balas cepat dengan △ atau × kembali ke jalurnya.',
+                tips: 'Andalan utama duet dua striker (CF + CF) dan AMF dalam formasi 4-3-1-2 untuk membongkar bek yang menumpuk di tengah.',
+                tags: 'one two satu dua wall pass l1 x tiki-taka'
+            },
+            {
+                id: 'pass-and-move',
+                cat: 'serang',
+                level: 'Menengah',
+                title: 'Pass & Move (Lari Diagonal Tanpa Bola)',
+                combo: [['×', 'x'], ['→', 'sep'], ['Tahan', 'sep'], ['R2', 'shoulder']],
+                summary: 'Mirip One-Two tapi bisa diaktifkan setelah bola lepas untuk lari dinamis.',
+                steps: 'Tekan × untuk mengumpan seperti biasa, lalu segera tahan R2 (sebelum atau sesaat setelah bola lepas). Pengumpan akan melakukan sprint diagonal ke ruang kosong.',
+                tips: 'Alternatif mulus tiki-taka supaya arah lari lebih natural dan tidak mudah ditebak lawan dibanding L1+×.',
+                tags: 'pass and move r2 tiki-taka lari tanpa bola'
+            },
+            {
+                id: 'los-bola',
+                cat: 'serang',
+                level: 'Menengah',
+                title: 'Dummy Ball / Los Bola (Lewati Kaki)',
+                combo: [['Lepas', 'sep'], ['L', 'stick'], ['+', 'sep'], ['Tahan', 'sep'], ['R1', 'shoulder']],
+                summary: 'Biarkan bola melewati kaki untuk mengecoh bek dan langsung sprint.',
+                steps: 'Saat umpan datar menuju pemainmu (dan ada ruang di belakang atau rekan lain), lepas Analog Kiri lalu tahan R1 sebelum bola menyentuh kaki. Pemain akan membuka kaki membiarkan bola meluncur.',
+                tips: 'Sangat mematikan di tepi kotak penalti: biarkan umpan × melewati CF pertama menuju CF kedua atau AMF yang bebas menghadap gawang.',
+                tags: 'dummy ball los bola lewat r1 tipuan tiki-taka barcelona'
+            },
+            {
+                id: 'dummy-turn',
+                cat: 'serang',
+                level: 'Pro',
+                title: 'Dummy Turn (Tipuan Putar Badan)',
+                combo: [['Tahan', 'sep'], ['R1', 'shoulder'], ['+', 'sep'], ['L', 'stick'], ['ke Bek', 'sep']],
+                summary: 'Biarkan bola lewat di satu sisi lalu pemain memutar mengejar bola di belakang bek.',
+                steps: 'Saat bola datang sambil dijaga ketat dari belakang, tahan R1 lalu dorong Analog Kiri ke arah tujuan di belakang bek (butuh timing tepat sebelum bola tiba). Pemain akan membiarkan bola lewat sambil memutar melewati bek.',
+                tips: 'Efektif memakai striker lincah seperti Mbappé, Messi, atau Griezmann saat menerima umpan vertikal di antara dua CB.',
+                tags: 'dummy turn los bola putar r1 pro'
+            },
+            {
+                id: 'controlled-shot',
+                cat: 'serang',
+                level: 'Pemula',
+                title: 'Tendangan Placing / Finesse (Curled)',
+                combo: [['R2', 'shoulder'], ['+', 'sep'], ['□', 'sq']],
+                summary: 'Tendangan melengkung akurat ke tiang jauh.',
+                steps: 'Tahan R2 lalu tekan □ (isi power sekitar 40–65% tergantung jarak). Arahkan Analog Kiri ke tiang jauh yang terbuka.',
+                tips: 'Paling mematikan saat memotong dari sayap/diagonal (cut inside) memakai kaki terkuat pemain di sudut kotak penalti (terutama pemain ber-skill Curl/Long Range Drive).',
+                tags: 'finesse placing curl melengkung r2 kotak tembak'
+            },
+            {
+                id: 'low-driven-shot',
+                cat: 'serang',
+                level: 'Menengah',
+                title: 'Tendangan Keras Mendatar (Low Shot)',
+                combo: [['□', 'sq'], ['(', 'sep'], ['40–65%', 'sep'], [')', 'sep'], ['+', 'sep'], ['L', 'stick'], ['Tiang Dekat/Jauh', 'sep']],
+                summary: 'Bola meluncur keras menyusur rumput sulit dijangkau kiper tinggi.',
+                steps: 'Saat satu lawan satu di dalam kotak, lepas R1, tekan □ dengan power sedang (40–60%) tanpa terlalu penuh. Di beberapa kondisi sudut sempit, arahkan L tajam ke tiang jauh.',
+                tips: 'Untuk pemain ber-skill Rising/Dipping Shot, power 70% menghasilkan laju bola sangat cepat yang memantul atau menukik.',
+                tags: 'low shot mendatar keras tembak finishing'
+            },
+            {
+                id: 'chip-shot',
+                cat: 'serang',
+                level: 'Menengah',
+                title: 'Tendangan Cungkil / Lob Kiper',
+                combo: [['L1', 'shoulder'], ['+', 'sep'], ['□', 'sq']],
+                summary: 'Mencungkil bola melewati kiper lawan yang terlanjur maju.',
+                steps: 'Saat melihat kiper lawan berlari keluar (rush), tahan L1 lalu tekan □ dengan power 35–55%.',
+                tips: 'Jangan pakai chip shot jika kiper masih berdiri di garis gawang. Lihat dulu posisi kiper di radar atau layar utama.',
+                tags: 'chip shot lob cungkil kiper l1 kotak'
+            },
+            {
+                id: 'low-cross',
+                cat: 'serang',
+                level: 'Menengah',
+                title: 'Umpan Silang Mendatar (Low / Ground Cross)',
+                combo: [['○', 'o'], ['×2', 'sep'], ['atau', 'sep'], ['○', 'o'], ['×3', 'sep']],
+                summary: 'Crossing tajam mendatar ke mulut gawang untuk tap-in cepat.',
+                steps: 'Tekan ○ dua kali cepat untuk low cross agak mengambang rendah, atau ○ tiga kali cepat untuk umpan silang menyusur rumput (ground cross).',
+                tips: 'Sangat ampuh saat striker memiliki posisi unggul selangkah di depan bek dan lawan bermain dengan kiper jago duel udara.',
+                tags: 'low cross ground cross umpan silang mendatar bulat o'
+            },
+            {
+                id: 'early-cross',
+                cat: 'serang',
+                level: 'Menengah',
+                title: 'Umpan Silang Cepat (Early Cross)',
+                combo: [['L1', 'shoulder'], ['+', 'sep'], ['○', 'o']],
+                summary: 'Mengirim crossing melengkung jauh sebelum mencapai garis akhir.',
+                steps: 'Saat fullback (LB/RB) atau winger berada di sekitar 3/4 lapangan dan striker sudah start lari, tahan L1 lalu tekan ○.',
+                tips: 'Sering membuat bek tengah lawan salah posisi karena belum sempat mundur penuh ke kotak penalti.',
+                tags: 'early cross l1 bulat crossing cepat melengkung'
+            },
+            {
+                id: 'fake-shot-stop',
+                cat: 'serang',
+                level: 'Pemula',
+                title: 'Fake Shot & Stop Turn (Tipu Tembak)',
+                combo: [['□', 'sq'], ['→', 'sep'], ['×', 'x'], ['(', 'sep'], ['Cepat', 'sep'], [')', 'sep']],
+                summary: 'Membuat bek meluncur (slide) atau kiper terjatuh lalu lewati.',
+                steps: 'Tekan □ (bisa juga ○) lalu segera tekan × sebelum kaki menyentuh bola. Arahkan Analog Kiri ke sisi ruang kosong untuk memotong bek.',
+                tips: 'Jika tidak mengarahkan Analog Kiri (atau tambah R1 saat berhenti di area kotak), pemain akan langsung berhenti mendadak dan memancing tekel kosong.',
+                tags: 'fake shot tipu tembak kotak x stop turn gocek'
+            },
+
+            // --- DRIBBLING & SKILL ---
+            {
+                id: 'close-control',
+                cat: 'dribble',
+                level: 'Pemula',
+                title: 'Finesse Dribble / Kontrol Rapat',
+                combo: [['R', 'stick'], ['(', 'sep'], ['GESER TIPIS', 'sep'], [')', 'sep'], ['/', 'sep'], ['R2', 'shoulder']],
+                summary: 'Menggeser bola rapat di kaki untuk memancing bek salah langkah.',
+                steps: 'Pada PES 2020/2021, geser tipis Analog Kanan (R) ke arah yang diinginkan lalu belok dengan L. Pada PES 2017–2019, cukup tahan R2 sambil arahkan L.',
+                tips: 'Menyesuaikan dengan versi PES di tempat rental itu kunci: coba dulu di kickoff — kalau tahan R2 pemain menyamping halus berarti pakai R2.',
+                tags: 'close control finesse dribble rapat r2 analog kanan'
+            },
+            {
+                id: 'double-touch',
+                cat: 'dribble',
+                level: 'Menengah',
+                title: 'Double Touch (La Croqueta)',
+                combo: [['R', 'stick'], ['Samping', 'sep'], ['+', 'sep'], ['L', 'stick'], ['Depan', 'sep']],
+                summary: 'Skill paling efektif di PES/eFootball untuk melewati 1 bek sejajar.',
+                steps: 'Tarik/jentik Analog Kanan (R) 90° ke kiri atau kanan arah lari, segera diikuti dorong Analog Kiri (L) lurus ke depan (pastikan auto-feint off atau timing pas).',
+                tips: 'Maksimal pada pemain ber-skill Double Touch (Messi, Neymar, Iniesta, Mbappé, Hazard, De Jong). Langsung sambung R2+□ setelah keluar dari kawalan!',
+                tags: 'double touch croqueta la croqueta skill gocek messi neymar'
+            },
+            {
+                id: 'marseille-turn',
+                cat: 'dribble',
+                level: 'Menengah',
+                title: 'Marseille Turn (Roulette 360°)',
+                combo: [['Putar', 'sep'], ['R', 'stick'], ['270°', 'sep'], ['+', 'sep'], ['L', 'stick'], ['Depan', 'sep']],
+                summary: 'Memutar badan di atas bola melewati bek yang datang menempel.',
+                steps: 'Saat bek mendekat dari depan/serong, putar Analog Kanan (R) dari belakang ke depan (¾ lingkaran), lalu dorong L ke arah keluar.',
+                tips: 'Efektif dipakai gelandang atau striker (Zidane, Neymar, Pedri, Pogba, Griezmann) tepat di depan kotak penalti saat dijaga 1 bek.',
+                tags: 'marseille turn roulette 360 skill putar'
+            },
+            {
+                id: 'ball-roll',
+                cat: 'dribble',
+                level: 'Pemula',
+                title: 'Ball Roll / Geser Bola Cepat',
+                combo: [['Tahan', 'sep'], ['R', 'stick'], ['Kiri/Kanan', 'sep']],
+                summary: 'Menggulirkan bola ke samping kaki untuk membuka sudut tembak atau umpan.',
+                steps: 'Tahan Analog Kanan (R) ke samping kiri atau kanan dari arah hadap pemain selama sepersekian detik.',
+                tips: 'Berguna sekali untuk membuka sudut placing (R2+□) ketika ada kaki bek menghalangi tepat di depan pemain.',
+                tags: 'ball roll geser bola samping skill mudah'
+            },
+            {
+                id: 'chop-turn',
+                cat: 'dribble',
+                level: 'Menengah',
+                title: 'Chop Turn (Potong Tajam ke Dalam)',
+                combo: [['R', 'stick'], ['Samping', 'sep'], ['+', 'sep'], ['L', 'stick'], ['Diagonal', 'sep']],
+                summary: 'Trik khas Ronaldo untuk berbelok tajam memotong bek di sayap.',
+                steps: 'Saat berlari di sisi sayap, jentik R ke arah dalam lapangan lalu arahkan L diagonal ke belakang-dalam (untuk pemain ber-skill Chop Turn).',
+                tips: 'Sangat cepat membuka ruang tembak kaki terkuat saat sedang sprint sejajar garis kotak penalti.',
+                tags: 'chop turn potong ronaldo skill sayap'
+            },
+            {
+                id: 'flip-flap',
+                cat: 'dribble',
+                level: 'Pro',
+                title: 'Flip Flap / Elastico',
+                combo: [['R', 'stick'], ['Depan-Samping', 'sep'], ['→', 'sep'], ['L', 'stick'], ['Diagonal Berlawanan', 'sep']],
+                summary: 'Gerakan kilat keluar-masuk mengelabui bek satu lawan satu.',
+                steps: 'Untuk pemain ber-skill Flip Flap (Ronaldinho, Neymar, Messi versi tertentu), geser R ke arah serong kaki dominan lalu patahkan L ke sisi sebaliknya.',
+                tips: 'Lebih mudah dilakukan saat posisi jogging (lepas R1), jangan saat full sprint.',
+                tags: 'flip flap elastico ronaldinho neymar pro skill'
+            },
+            {
+                id: 'heel-flick',
+                cat: 'dribble',
+                level: 'Pro',
+                title: 'Heel Flick / Heel Trick (Tumit)',
+                combo: [['R', 'stick'], ['Belakang-Depan', 'sep'], ['atau', 'sep'], ['R', 'stick'], ['Samping×2', 'sep']],
+                summary: 'Mengangkat atau mengoper bola dengan tumit melewati kaki lawan.',
+                steps: 'Jentik R ke belakang lalu cepat ke depan (arah hadap pemain) sambil terus lari. Untuk umpan tumit, tekan × sambil membelakangi penerima dengan pemain ber-skill Heel Trick.',
+                tips: 'Sangat stylish di dalam kotak penalti saat bek menempel rapat di belakang.',
+                tags: 'heel flick trick tumit skill'
+            },
+            {
+                id: 'sombrero',
+                cat: 'dribble',
+                level: 'Pro',
+                title: 'Sombrero (Angkat Bola Melewati Kepala)',
+                combo: [['Tekan', 'sep'], ['R3', 'stick'], ['+', 'sep'], ['L', 'stick'], ['Belakang Bek', 'sep']],
+                summary: 'Mencungkil bola di atas kepala bek yang agresif menempel.',
+                steps: 'Saat bola melambung rendah atau sedang di kaki, tekan R3 (tekan Analog Kanan ke dalam) untuk mengangkat bola, lalu dorong L memutar melewati bek (optimal untuk pemain ber-skill Sombrero).',
+                tips: 'Jangan terlalu sering di area tengah sendiri karena berisiko terkena serangan balik jika gagal.',
+                tags: 'sombrero angkat bola r3 kepala skill'
+            },
+            {
+                id: 'nutmeg',
+                cat: 'dribble',
+                level: 'Pro',
+                title: 'Nutmeg / Kolong & Cut Behind',
+                combo: [['R1', 'shoulder'], ['+', 'sep'], ['L', 'stick'], ['Tepat di Celah Bek', 'sep']],
+                summary: 'Mendorong bola melewati sela kaki bek yang sedang membuka kuda-kuda.',
+                steps: 'Saat bek datang langsung lurus dari depan, lakukan Fake Shot kecil atau sentuh R1 + L tepat ke celah kaki lawan di saat yang pas (otomatis terpicu oleh pemain dengan Dribbling/Tight Possession tinggi).',
+                tips: 'Lebih sering terjadi ketika bek lawan sedang menahan × (press lurus tanpa jockey).',
+                tags: 'nutmeg kolong cut behind skill'
+            },
+
+            // --- BERTAHAN & KIPER ---
+            {
+                id: 'jockey-matchup',
+                cat: 'bertahan',
+                level: 'Pemula',
+                title: 'Jockey / Menutup Jalur Umpan',
+                combo: [['Tahan', 'sep'], ['R2', 'shoulder'], ['+', 'sep'], ['L', 'stick']],
+                summary: 'Mundur perlahan sambil menghadap bola untuk memotong umpan terobosan.',
+                steps: 'Saat lawan memegang bola di area berbahaya, jangan langsung tahan × terus-menerus. Tahan R2 (jockey) dan geser L untuk berdiri di antara pembawa bola dan striker lawan.',
+                tips: 'Sabarkan diri menunggu lawan salah sentuh, baru tekan × atau ×× untuk merebut bola.',
+                tags: 'jockey bertahan matchup r2 tutup ruang'
+            },
+            {
+                id: 'press-double-tap',
+                cat: 'bertahan',
+                level: 'Pemula',
+                title: 'Pressing & Tackle Berdiri Bersih',
+                combo: [['Tahan', 'sep'], ['×', 'x'], ['atau', 'sep'], ['×', 'x'], ['×2', 'sep']],
+                summary: 'Mengejar lawan dan melakukan sergapan kaki bersih (standing tackle).',
+                steps: 'Tahan × untuk membayangi lawan (contain). Saat jarak sudah sangat dekat di depan kaki lawan, ketuk × dua kali cepat untuk mencuri bola (shoulder barge/standing tackle).',
+                tips: 'Hindari menahan × saat bek sudah kalah langkah di belakang karena ruang di tengah kotak bakal terbuka lebar.',
+                tags: 'pressing tackle berdiri standing x bertahan'
+            },
+            {
+                id: 'teammate-press',
+                cat: 'bertahan',
+                level: 'Menengah',
+                title: 'Pressing 2 Pemain (Call 2nd Defender)',
+                combo: [['Tahan', 'sep'], ['□', 'sq'], ['+', 'sep'], ['Kontrol Manual', 'sep'], ['L', 'stick']],
+                summary: 'AI menekan pembawa bola sementara kamu menutup jalur umpannya.',
+                steps: 'Tahan □ untuk menyuruh 1 rekan terdekat menekan pembawa bola. Di saat bersamaan, gunakan pemain yang kamu kontrol (L) untuk menutup jalur umpan berbahaya/terobosan.',
+                tips: 'Hati-hati jangan tahan □ dengan CB (bek tengah) di tengah kotak penalti karena akan meninggalkan lubang kosong untuk striker!',
+                tags: 'teammate press call second defender kotak bertahan'
+            },
+            {
+                id: 'sliding-tackle',
+                cat: 'bertahan',
+                level: 'Menengah',
+                title: 'Sliding Tackle Tepat Waktu',
+                combo: [['○', 'o'], ['(', 'sep'], ['Saat Bertahan', 'sep'], [')', 'sep']],
+                summary: 'Tekel luncur untuk memotong bola terobosan atau tembakan terakhir.',
+                steps: 'Tekan ○ hanya saat bola sudah agak jauh dari kaki lawan atau dari arah samping (side tackle) untuk mengeblok umpan silang/tembakan.',
+                tips: 'Hindari sliding dari belakang karena hampir pasti berujung kartu kuning/merah.',
+                tags: 'sliding tackle tekel o bulat bertahan'
+            },
+            {
+                id: 'offside-trap',
+                cat: 'bertahan',
+                level: 'Pro',
+                title: 'Jebakan Offside (Offside Trap)',
+                combo: [['D-Pad', 'dpad'], ['Arah Gawang Lawan', 'sep'], ['×2', 'sep']],
+                summary: 'Mendorong seluruh garis bek maju serentak untuk menjebak striker.',
+                steps: 'Tekan dua kali cepat D-Pad ke arah gawang lawan (misal menyerang ke kanan → tekan D-Pad Kanan ×2). Garis pertahanan akan langsung melangkah maju.',
+                tips: 'Pakai hanya saat lawan bersiap mengumpan balik atau hendak melepas terobosan jauh dari lini tengah — jangan dipakai kalau striker lawan sudah berlari kencang sejajar!',
+                tags: 'offside trap jebakan offside dpad garis bek'
+            },
+            {
+                id: 'clear-ball',
+                cat: 'bertahan',
+                level: 'Pemula',
+                title: 'Sapuan Aman di Kotak Penalti',
+                combo: [['□', 'sq'], ['(', 'sep'], ['Saat Bertahan', 'sep'], [')', 'sep']],
+                summary: 'Menendang bola langsung menjauh tanpa risiko salah umpan.',
+                steps: 'Saat kemelut berbahaya di depan gawang, tekan □ (bukan × atau ○) untuk menyapu bola sekuat mungkin menjauh dari area penalti.',
+                tips: 'Jangan pernah memaksakan umpan pendek × dari kaki bek yang sedang tertekan pressing lawan.',
+                tags: 'clear sapuan buang bola kotak penalti aman'
+            },
+            {
+                id: 'gk-rush',
+                cat: 'bertahan',
+                level: 'Pemula',
+                title: 'Kiper Maju (Rush Out)',
+                combo: [['Tahan', 'sep'], ['△', 'tri']],
+                summary: 'Mempersempit sudut tembak striker dalam duel 1 lawan 1.',
+                steps: 'Tahan △ saat striker lawan lolos satu lawan satu. Jika lawan tidak jadi masuk atau terlalu jauh, segera lepas △ agar kiper mundur lagi.',
+                tips: 'Trik jebakan pro: tahan △ sebentar (seolah mau maju) agar lawan panik mencungkil, lalu langsung lepas △ agar bola pelan gampang ditangkap!',
+                tags: 'kiper maju rush out gk segitiga'
+            },
+            {
+                id: 'manual-gk',
+                cat: 'bertahan',
+                level: 'Pro',
+                title: 'Kontrol Kiper Manual',
+                combo: [['L1', 'shoulder'], ['+', 'sep'], ['R3', 'stick'], ['(', 'sep'], ['Arah Kiper', 'sep'], [')', 'sep']],
+                summary: 'Mengambil alih kiper sepenuhnya untuk membaca arah tembakan/placing.',
+                steps: 'Tahan L1 lalu tekan Analog Kanan (R3) sembari mengarahkan ke gawang sendiri. Setelah kursor pindah ke kiper, geser L untuk menutup sudut placing/tiang jauh lawan.',
+                tips: 'Sangat ampuh melawan pemain yang hobi cut-inside dan R2+□ ke tiang jauh.',
+                tags: 'manual kiper gk l1 r3 geser kiper'
+            },
+            {
+                id: 'anti-kickoff',
+                cat: 'bertahan',
+                level: 'Menengah',
+                title: 'Cara Redam Kick-Off Glitch',
+                combo: [['R3', 'stick'], ['ke CB', 'sep'], ['→', 'sep'], ['Mundur', 'sep'], ['L', 'stick']],
+                summary: 'Mencegah gol cepat dari umpan terobosan lambung saat kick-off.',
+                steps: 'Begitu wasit meniup kick-off lawan, langsung pilih CB tengah (R3) dan larikan mundur ke depan kotak penalti sebelum lawan mengirim L1+△ ke striker.',
+                tips: 'Jangan ikut menekan pakai CF dengan × karena justru membuka garis belakang yang langsung dieksploitasi dalam 3 detik pertama.',
+                tags: 'anti kickoff glitch kick off bertahan lambung'
+            },
+
+            // --- SET PIECE ---
+            {
+                id: 'fk-curl',
+                cat: 'setpiece',
+                level: 'Pemula',
+                title: 'Tendangan Bebas Melengkung (Curl)',
+                combo: [['□', 'sq'], ['+', 'sep'], ['L', 'stick'], ['Kiri/Kanan', 'sep']],
+                summary: 'Tendangan bebas klasik melewati pagar betis ke sudut atas.',
+                steps: 'Arahkan sedikit ke sisi luar pagar betis. Tekan □ (power ~50% untuk jarak 19–22m, ~65% untuk 23–28m), lalu segera tahan L ke samping arah lengkungan dan sedikit ke atas (topspin agar cepat menukik).',
+                tips: 'Gunakan pemain Curve & Place Kicking tinggi (Messi, Neymar, Beckham, Cristiano, Pjanić, Trent).',
+                tags: 'free kick tendangan bebas melengkung curl pagar betis'
+            },
+            {
+                id: 'fk-knuckle',
+                cat: 'setpiece',
+                level: 'Pro',
+                title: 'Knuckleball Free Kick (Goyang)',
+                combo: [['□', 'sq'], ['(', 'sep'], ['55–65%', 'sep'], [')', 'sep'], ['→', 'sep'], ['□', 'sq'], ['Tepat Sebelum Tendang', 'sep']],
+                summary: 'Bola bergerak lurus tanpa putaran lalu berbelok liar menipu kiper.',
+                steps: 'Arahkan langsung tepat ke sela gawang (jarak 25–35m). Isi power □ sekitar 55–65% lalu tekan □ sekali lagi tepat saat kaki hampir menyentuh bola (tanpa menggeser L).',
+                tips: 'Efektif untuk eksekutor ber-skill Knuckle Shot (Cristiano Ronaldo, Bale, Rashford, Calhanoglu).',
+                tags: 'knuckleball knuckle shot tendangan bebas goyang pro'
+            },
+            {
+                id: 'fk-bawah-pagar',
+                cat: 'setpiece',
+                level: 'Menengah',
+                title: 'Free Kick Mendatar Bawah Pagar',
+                combo: [['L', 'stick'], ['Bawah', 'sep'], ['+', 'sep'], ['○', 'o'], ['(', 'sep'], ['Power Tipis', 'sep'], [')', 'sep']],
+                summary: 'Mencuri gol mendatar saat pagar betis lawan melompat.',
+                steps: 'Untuk jarak sangat dekat (16–20m) dan kamu menebak lawan akan melompatkan pagar betis (○), arahkan ke bawah pagar lalu tahan L ke bawah + tekan ○ pelan (~30–40%).',
+                tips: 'Trik kejutan yang bikin lawan kesal jika berhasil sekali!',
+                tags: 'bawah pagar mendatar free kick tendangan bebas tipuan'
+            },
+            {
+                id: 'fk-2-pemain',
+                cat: 'setpiece',
+                level: 'Menengah',
+                title: 'Free Kick 2 Pemain (Tipuan & Umpan)',
+                combo: [['L1', 'shoulder'], ['+', 'sep'], ['D-Pad', 'dpad'], ['Atas', 'sep'], ['→', 'sep'], ['L2', 'shoulder'], ['+', 'sep'], ['×', 'x']],
+                summary: 'Memanggil penendang ke-2 untuk mengoper atau menembak dari sudut baru.',
+                steps: 'Tekan L1 + D-Pad Atas untuk menambah penendang ke-2. Tahan L2 + × untuk menyodorkan bola pendek (langsung sambut tembakan!), atau L2 + □ untuk tipuan lari melewati bola.',
+                tips: 'Bagus dipakai jika posisi tendangan bebas terlalu miring untuk tembakan langsung.',
+                tags: 'free kick 2 pemain second taker tipuan'
+            },
+            {
+                id: 'corner-combo',
+                cat: 'setpiece',
+                level: 'Menengah',
+                title: 'Corner Kick Near Post / Dash',
+                combo: [['D-Pad', 'dpad'], ['Kiri', 'sep'], ['→', 'sep'], ['○', 'o'], ['/', 'sep'], ['L1', 'shoulder'], ['+', 'sep'], ['R3', 'stick']],
+                summary: 'Mengatur pola lari pemain atau kontrol sundulan manual di sudut.',
+                steps: 'Tekan D-Pad Kiri saat sepak pojok untuk memilih taktik (Dash, Train, Six Yard Box, Far Post). Bisa juga tahan L1 lalu tekan R3 untuk memilih striker berpostur tinggi dan langsung lari ke tiang dekat.',
+                tips: 'Pilih eksekutor in-swinger (kaki kanan dari kiri, kaki kiri dari kanan) dengan power sekitar 50–60% menuju tiang dekat.',
+                tags: 'corner sepak pojok near post header sundulan dash'
+            },
+            {
+                id: 'penalty-panenka',
+                cat: 'setpiece',
+                level: 'Pemula',
+                title: 'Eksekusi Penalti & Panenka',
+                combo: [['R1', 'shoulder'], ['(', 'sep'], ['Target', 'sep'], [')', 'sep'], ['+', 'sep'], ['□', 'sq'], ['/', 'sep'], ['L1', 'shoulder'], ['+', 'sep'], ['□', 'sq']],
+                summary: 'Menendang penalti akurat ke pojok atau cungkil tengah (Panenka).',
+                steps: 'Tahan R1 untuk memunculkan indikator target (panduan arah di PES 2019–2021), geser L ke sudut tiang, lalu tekan □ (power 50–70% agar tidak melambung). Untuk Panenka, tahan L1 + □ pelan ke tengah.',
+                tips: 'Jika sering bermain head-to-head sebelah-sebelahan (offline PS4), sembunyikan indikator dengan tidak menahan R1 lama agar lawan tidak membaca arah stik!',
+                tags: 'penalti penalty panenka r1 l1 kotak'
+            },
+            {
+                id: 'gk-freekick',
+                cat: 'setpiece',
+                level: 'Menengah',
+                title: 'Geser Kiper & Pagar Betis Melompat',
+                combo: [['L1', 'shoulder'], ['+', 'sep'], ['R3', 'stick'], ['/', 'sep'], ['○', 'o'], ['Melompat', 'sep']],
+                summary: 'Menggagalkan tendangan bebas akurat jarak dekat lawan.',
+                steps: 'Tahan L1 + R3 untuk mengambil alih kiper lalu geser sedikit mendekati sisi tiang yang terbuka oleh pagar betis. Tepat saat lawan menendang, tekan ○ agar pagar betis melompat.',
+                tips: 'Jangan geser terlalu jauh ke tiang pagar karena pemain cerdik bisa langsung menembak ke sudut kosong tempat kiper berdiri awal!',
+                tags: 'pagar betis kiper free kick lompat o'
+            },
+
+            // --- TAKTIK & FORMASI ---
+            {
+                id: 'formasi-4312',
+                cat: 'taktik',
+                level: 'Pemula',
+                title: 'Formasi 4-3-1-2 Diamond (Meta Tengah)',
+                combo: [['1 DMF', 'sep'], ['+', 'sep'], ['2 CMF', 'sep'], ['+', 'sep'], ['1 AMF', 'sep'], ['+', 'sep'], ['2 CF', 'sep']],
+                summary: 'Formasi andalan segitiga pendek cepat di lini tengah dan duet striker.',
+                steps: 'Susun 4 bek (CB-CB + LB-RB), 1 DMF (Anchor Man), 2 CMF (Box-to-Box/Orchestrator), 1 AMF (Hole Player/Classic No. 10), dan 2 CF (Goal Poacher + Fox/Creator).',
+                tips: 'Kunci 4-3-1-2 adalah umpan segitiga AMF ↔ CF ↔ CF. Sangat solid jika dipadukan dengan gaya main Possession / Tiki-Taka!',
+                tags: 'formasi 4312 4-3-1-2 diamond tiki-taka amf dmf meta'
+            },
+            {
+                id: 'tiki-taka-setting',
+                cat: 'taktik',
+                level: 'Menengah',
+                title: 'Setting Gaya Main Tiki-Taka (FC Barcelona)',
+                combo: [['Short Pass', 'sep'], ['•', 'sep'], ['Possession', 'sep'], ['•', 'sep'], ['Center', 'sep']],
+                summary: 'Pengaturan instruksi agar pemain selalu dekat dan rajin membuka sudut segitiga.',
+                steps: 'Attacking Style: Possession Game | Build Up: Short Pass | Attacking Area: Center (atau Wide jika pakai winger) | Positioning: Maintain Formation | Support Range: 2–4 (makin kecil makin dekat).',
+                tips: 'Aktifkan Advanced Instruction: Tiki-Taka (Attacking) agar pemain tidak buru-buru lari jauh, selalu mendekat menerima bola.',
+                tags: 'tiki-taka barcelona possession short pass support range setting'
+            },
+            {
+                id: 'adv-instructions',
+                cat: 'taktik',
+                level: 'Pro',
+                title: 'Advanced Instructions & On/Off Laga',
+                combo: [['L2', 'shoulder'], ['+', 'sep'], ['D-Pad', 'dpad'], ['↑/↓/←/→', 'sep']],
+                summary: 'Menyalakan atau mematikan taktik khusus di tengah pertandingan tanpa pause.',
+                steps: 'Atur di Game Plan → Advanced Instructions. Di Attack: Anchoring (AMF/CF tidak melebar), Counter Target (1 CF hemat stamina di depan), Attacking Fullbacks. Di Defense: Deep Defensive Line, Swarm the Box, atau Gegenpress.',
+                tips: 'Di tengah laga, nyalakan/matikan cepat dengan L2 + D-Pad (atas/bawah untuk Attack, kiri/kanan untuk Defense).',
+                tags: 'advanced instructions counter target anchoring gegenpress deep line l2'
+            },
+            {
+                id: 'attack-defense-level',
+                cat: 'taktik',
+                level: 'Pemula',
+                title: 'Attack / Defense Level (Merah / Biru)',
+                combo: [['D-Pad', 'dpad'], ['↑×2', 'sep'], ['(Serang)', 'sep'], ['/', 'sep'], ['↓×2', 'sep'], ['(Bertahan)', 'sep']],
+                summary: 'Mengubah mentalitas tim saat butuh gol menit akhir atau mengamankan skor.',
+                steps: 'Tekan D-Pad Atas 2× untuk menaikkan level serangan (bar Oranye/Merah). Tekan D-Pad Bawah 2× untuk turun bertahan rapat (bar Biru).',
+                tips: 'Jangan pakai Merah penuh saat unggul karena 1 CB bakal ikut naik jadi striker sehingga rawan kena serangan balik 1 umpan.',
+                tags: 'attack defense level merah biru mentalitas dpad'
+            },
+            {
+                id: 'man-marking',
+                cat: 'taktik',
+                level: 'Menengah',
+                title: 'Man Marking (Kawal Pemain Berbahaya)',
+                combo: [['Game Plan', 'sep'], ['→', 'sep'], ['Defense', 'sep'], ['→', 'sep'], ['Mark Settings', 'sep']],
+                summary: 'Menempel ketat striker cepat atau playmaker utama lawan sepanjang laga.',
+                steps: 'Masuk ke menu Game Plan → Defense → Mark Settings. Tugaskan DMF bertipe Destroyer/Anchor Man untuk mengawal AMF kreatif lawan, atau CB cepat untuk menempel striker utama lawan.',
+                tips: 'Hati-hati jangan pasang Man Marking ke CB kalau lawan sering melakukan One-Two, karena CB akan tertarik keluar dari posisinya.',
+                tags: 'man marking kawal pemain defense mark settings'
+            },
+            {
+                id: 'anti-long-ball',
+                cat: 'taktik',
+                level: 'Menengah',
+                title: 'Taktik Melawan Spam Long Ball',
+                combo: [['Defensive Line:', 'sep'], ['Rendah (2–4)', 'sep'], ['+', 'sep'], ['Deep Line', 'sep']],
+                summary: 'Mematikan umpan lambung jauh (L1+△) ke striker cepat.',
+                steps: 'Turunkan Defensive Line ke angka 2–4 dan naikkan Compactness (7–9). Aktifkan Advanced Instruction: Deep Defensive Line saat lawan gemar melambungkan bola dari bek/CMF ke CF.',
+                tips: 'Pasang 1 bek tinggi bertipe Build Up (seperti Van Dijk/Piqué/Ramos) dan gunakan R3 ke CB begitu lawan mengayunkan kaki panjang.',
+                tags: 'anti long ball deep defensive line compactness lambung'
+            },
+            {
+                id: 'stamina-supersub',
+                cat: 'taktik',
+                level: 'Pemula',
+                title: 'Manajemen Stamina & Super-Sub',
+                combo: [['Ganti Pemain', 'sep'], ['Menit 60–70', 'sep'], ['(', 'sep'], ['Super-Sub', 'sep'], [')', 'sep']],
+                summary: 'Memanfaatkan pemain pengganti berenergi penuh untuk mengunci kemenangan.',
+                steps: 'Ganti CMF/DMF dan 1 striker yang bar staminanya sudah kuning/merah di menit 60–70. Masukkan pemain yang punya skill Super-Sub (otomatis dapat boost kondisi/panah saat masuk babak kedua!).',
+                tips: 'Jangan gunakan Gegenpress terus-menerus selama 90 menit penuh — matikan di babak ke-2 jika tim terlihat kehabisan napas.',
+                tags: 'stamina super sub ganti pemain babak kedua'
+            }
+        ];
+
+        function renderPsCombo(comboArr) {
+            return (comboArr || []).map(([txt, type]) => {
+                if (type === 'sep') return `<span class="ps-sep">${txt}</span>`;
+                return `<span class="ps-btn ps-btn-${type}">${txt}</span>`;
+            }).join('');
+        }
+
+        function getPesLevelBadge(level) {
+            if (level === 'Pro') return 'bg-rose-500/15 text-rose-300 border-rose-500/35';
+            if (level === 'Menengah') return 'bg-amber-500/15 text-amber-300 border-amber-500/35';
+            return 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35';
+        }
+
+        function getPesCategoryLabel(catId) {
+            const found = PES_CATEGORIES.find(c => c.id === catId);
+            return found ? found.label : catId;
+        }
+
+        function renderPesCategoryTabs() {
+            const container = document.getElementById('pes-category-tabs');
+            if (!container) return;
+            container.innerHTML = PES_CATEGORIES.map(c => {
+                const isActive = c.id === pesActiveCategory;
+                const count = c.id === 'all'
+                    ? PES_TUTORIAL_DATA.length
+                    : (c.id === 'favorit' ? pesFavorites.size : PES_TUTORIAL_DATA.filter(i => i.cat === c.id).length);
+                return `
+                <button onclick="setPesCategory('${c.id}')" class="pes-cat-btn shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-bold border ${isActive ? 'pes-cat-active' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+                    <i class="fa-solid ${c.icon} text-[10px]"></i>
+                    <span>${c.label}</span>
+                    <span class="text-[9px] px-1 rounded ${isActive ? 'bg-black/25 text-white' : 'bg-slate-900/70 text-slate-400'}">${count}</span>
+                </button>`;
+            }).join('');
+        }
+
+        function renderPesTutorialList() {
+            const container = document.getElementById('pes-tutorial-content');
+            const countEl = document.getElementById('pes-result-count');
+            if (!container) return;
+
+            const q = pesSearchQuery.trim().toLowerCase();
+            const filtered = PES_TUTORIAL_DATA.filter(item => {
+                if (pesActiveCategory === 'favorit' && !pesFavorites.has(item.id)) return false;
+                if (pesActiveCategory !== 'all' && pesActiveCategory !== 'favorit' && item.cat !== pesActiveCategory) return false;
+                if (pesActiveLevel !== 'all' && item.level !== pesActiveLevel) return false;
+                if (q) {
+                    const hay = `${item.title} ${item.summary} ${item.steps} ${item.tips} ${item.tags || ''} ${getPesCategoryLabel(item.cat)}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+
+            if (countEl) countEl.innerText = `${filtered.length} Teknik`;
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-10 px-4 border border-dashed border-slate-700 rounded-2xl bg-slate-800/40">
+                        <i class="fa-solid ${pesActiveCategory === 'favorit' ? 'fa-star text-slate-600' : 'fa-magnifying-glass text-slate-600'} text-2xl mb-2"></i>
+                        <p class="text-xs text-slate-300 font-bold mb-1">
+                            ${pesActiveCategory === 'favorit' ? 'Belum ada teknik favorit' : 'Teknik tidak ditemukan'}
+                        </p>
+                        <p class="text-[11px] text-slate-400">
+                            ${pesActiveCategory === 'favorit' ? 'Ketuk ikon bintang (★) pada teknik yang ingin disimpan.' : 'Coba kata kunci lain atau pilih kategori Semua.'}
+                        </p>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(item => {
+                const isFav = pesFavorites.has(item.id);
+                const isOpen = pesExpandedIds.has(item.id) || q.length > 0;
+                const lvlCls = getPesLevelBadge(item.level);
+                return `
+                <div class="bg-slate-800/80 border ${isOpen ? 'border-violet-500/50 bg-slate-800/95' : 'border-slate-700/70'} rounded-2xl overflow-hidden transition-colors">
+                    <div class="p-3.5 cursor-pointer" onclick="togglePesDetail('${item.id}')">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                    <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-900/80 border border-slate-700 text-slate-300">${getPesCategoryLabel(item.cat)}</span>
+                                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${lvlCls}">${item.level}</span>
+                                </div>
+                                <h3 class="text-sm font-extrabold text-white leading-snug">${item.title}</h3>
+                            </div>
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button type="button" onclick="event.stopPropagation(); togglePesFav('${item.id}')" class="w-7 h-7 rounded-full flex items-center justify-center transition-colors ${isFav ? 'text-yellow-400 bg-yellow-500/15' : 'text-slate-500 hover:text-yellow-400 hover:bg-slate-700/70'}" title="Simpan ke Favorit">
+                                    <i class="fa-${isFav ? 'solid' : 'regular'} fa-star text-xs"></i>
+                                </button>
+                                <span class="w-6 h-6 rounded-full flex items-center justify-center text-slate-400 text-[10px]">
+                                    <i class="fa-solid fa-chevron-${isOpen ? 'up' : 'down'}"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 flex flex-wrap items-center gap-y-1">
+                            ${renderPsCombo(item.combo)}
+                        </div>
+                        <p class="mt-2 text-[11px] text-slate-300 leading-relaxed">${item.summary}</p>
+                    </div>
+
+                    <div class="${isOpen ? '' : 'hidden'} px-3.5 pb-3.5 pt-0 space-y-2 border-t border-slate-700/60 bg-slate-900/45">
+                        <div class="pt-2.5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-violet-300 mb-1 flex items-center gap-1.5">
+                                <i class="fa-solid fa-list-check text-[9px]"></i> Cara Eksekusi
+                            </div>
+                            <p class="text-[11px] text-slate-200 leading-relaxed">${item.steps}</p>
+                        </div>
+                        <div class="bg-amber-500/10 border border-amber-500/25 rounded-xl p-2.5">
+                            <div class="text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-0.5 flex items-center gap-1.5">
+                                <i class="fa-solid fa-lightbulb text-[9px]"></i> Tips Pro
+                            </div>
+                            <p class="text-[11px] text-amber-100/90 leading-relaxed">${item.tips}</p>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        window.openPesTutorialModal = () => {
+            document.getElementById('header-dropdown-menu').classList.add('hidden');
+            renderPesCategoryTabs();
+            renderPesTutorialList();
+            document.getElementById('modal-pes-tutorial').classList.remove('hidden');
+        };
+        window.closePesTutorialModal = () => {
+            document.getElementById('modal-pes-tutorial').classList.add('hidden');
+        };
+        window.setPesCategory = (catId) => {
+            pesActiveCategory = catId;
+            renderPesCategoryTabs();
+            renderPesTutorialList();
+            const scrollArea = document.getElementById('pes-tutorial-content');
+            if (scrollArea) scrollArea.scrollTop = 0;
+        };
+        window.setPesLevel = (level) => {
+            pesActiveLevel = level;
+            document.querySelectorAll('.pes-level-btn').forEach(btn => {
+                btn.classList.toggle('pes-level-active', btn.dataset.level === level);
+            });
+            renderPesTutorialList();
+        };
+        window.onPesSearchInput = (val) => {
+            pesSearchQuery = val || '';
+            const clearBtn = document.getElementById('pes-search-clear');
+            if (clearBtn) clearBtn.classList.toggle('hidden', !pesSearchQuery);
+            renderPesTutorialList();
+        };
+        window.clearPesSearch = () => {
+            const input = document.getElementById('pes-search-input');
+            if (input) input.value = '';
+            pesSearchQuery = '';
+            const clearBtn = document.getElementById('pes-search-clear');
+            if (clearBtn) clearBtn.classList.add('hidden');
+            renderPesTutorialList();
+        };
+        window.togglePesFav = (id) => {
+            if (pesFavorites.has(id)) pesFavorites.delete(id);
+            else pesFavorites.add(id);
+            savePesFavs(pesFavorites);
+            renderPesCategoryTabs();
+            renderPesTutorialList();
+        };
+        window.togglePesDetail = (id) => {
+            if (pesExpandedIds.has(id)) pesExpandedIds.delete(id);
+            else pesExpandedIds.add(id);
+            renderPesTutorialList();
+        };
+        // =========================================================================
+
         // ================= PENGATURAN KIRIM WA (SHARE / K-HUB / FONNTE / WABLAS / WEBHOOK) =========
         const WA_PROVIDER_KEY = 'dkriuk_ps_wa_provider';
         const WA_TOKEN_KEY = 'dkriuk_ps_wa_token';
@@ -887,7 +1797,6 @@
             showToast("Anda telah Logout (Mode Biasa).", "info");
         };
         // ================================================================
-
         // ================= HELPER FOTO PROFIL & CUSTOM =================
         let customPlayerImages = {};
 
@@ -1347,7 +2256,6 @@
             console.error('Upload errors:', errors);
             throw new Error(`Semua uploader gagal (${errors.join(' | ')})`);
         }
-
         // ================= RENDER GAMBAR STRUK RAPI (DOWNLOAD & WA) ====================
         const imageDataUrlCache = {};
         window.__preRenderedModalReceipt = null;
